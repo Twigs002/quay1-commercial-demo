@@ -8,15 +8,17 @@ html,body{max-width:100%;overflow-x:hidden;}
 .theme-btn{background:transparent;color:var(--topbar-text);border:1px solid rgba(255,255,255,.22);border-radius:7px;padding:7px 14px;font-size:12.5px;font-weight:500;opacity:.92;}
 .theme-btn:hover{background:rgba(255,255,255,.1);opacity:1;}
 .nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:var(--yellow);color:var(--navy-ink);font-size:10.5px;font-weight:700;margin-left:2px;vertical-align:1px;}
-.brand{display:flex;align-items:center;gap:11px;}
-.brand img.logo{height:34px;width:auto;display:block;}
-.brand .mark{width:34px;height:34px;border:2px solid var(--yellow);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--yellow);font-weight:700;font-size:15px;}
-.brand .name{font-family:var(--serif);font-size:16px;line-height:1;color:#fff;}
-.brand .name small{display:block;font-family:var(--font);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:#cdd8ec;margin-top:3px;}
-.nav{display:flex;gap:4px;margin-left:10px;}
-.nav button{background:transparent;border:0;color:#b9c6d6;padding:8px 14px;border-radius:7px;font-size:13px;font-weight:500;}
-.nav button:hover{background:rgba(255,255,255,.08);color:#fff;}
-.nav button.active{background:var(--gold);color:var(--navy-ink);font-weight:600;}
+.brand{display:flex;align-items:center;gap:13px;}
+.brand .division{font-size:14px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#fff;}
+.brand .brand-divider{width:1px;height:26px;background:rgba(255,255,255,.3);}
+.brand img.logo{height:32px;width:auto;display:block;}
+.brand .mark{width:34px;height:34px;border:2px solid var(--yellow);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--yellow);font-weight:700;font-size:15px;}
+.brand .name{font-size:16px;line-height:1;color:#fff;}
+.brand .name small{display:block;font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:#cdd8ec;margin-top:3px;}
+.nav{display:flex;gap:3px;margin-left:16px;}
+.nav button{background:transparent;border:0;color:#cdd8ec;padding:8px 16px;border-radius:22px;font-size:13.5px;font-weight:500;letter-spacing:.2px;}
+.nav button:hover{background:rgba(255,255,255,.1);color:#fff;}
+.nav button.active{background:rgba(255,255,255,.18);color:#fff;font-weight:600;}
 .topbar .spacer{flex:1;}
 .topbar .tools-link{color:#b9c6d6;font-size:12.5px;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.14);}
 .topbar .tools-link:hover{background:rgba(255,255,255,.08);color:#fff;}
@@ -53,18 +55,20 @@ html,body{max-width:100%;overflow-x:hidden;}
 .ctl select,.ctl input,.q-input{font-family:var(--font);font-size:13px;padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);}
 .ctl input{width:84px;}
 .q-input{width:100%;}
-.q-btn{background:var(--royal);color:#fff;border:0;border-radius:7px;padding:8px 14px;font-size:13px;font-weight:600;}
-.q-btn:hover{background:var(--royal2);}
-.q-btn.gold{background:var(--yellow);color:var(--navy-ink);}
+.q-btn{background:var(--royal);color:#fff;border:1px solid var(--royal);border-radius:22px;padding:8px 16px;font-size:13px;font-weight:600;}
+.q-btn:hover{background:var(--royal2);border-color:var(--royal2);}
+.q-btn.gold{background:var(--yellow);color:var(--navy-ink);border-color:var(--yellow);}
 .q-btn.gold:hover{background:#ffd42a;}
-.q-btn.ghost{background:var(--surface);color:var(--royal);border:1px solid var(--border);}
-.q-chip{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);}
+/* outlined pill — the dominant button style in the redesign */
+.q-btn.ghost{background:transparent;color:var(--royal);border:1px solid var(--royal);}
+.q-btn.ghost:hover{background:var(--royal-soft);}
+.q-chip{font-size:11px;padding:4px 11px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);}
 
 /* scrollable content views (reports/pipeline/tasks) */
 #view-reports,#view-pipeline,#view-tasks{overflow-y:auto;padding:24px 28px;}
 .view-head{margin-bottom:18px;}
-.view-head .kick{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;}
-.view-head h2{font-size:24px;margin-top:2px;}
+.view-head .kick{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+.view-head h2{font-size:26px;margin-top:2px;text-transform:uppercase;letter-spacing:-.01em;font-weight:800;}
 
 /* cards shared */
 .q-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);color:var(--text);}
@@ -107,3 +111,10 @@ html,body{max-width:100%;overflow-x:hidden;}
 
   #view-today,#view-reports,#view-pipeline,#view-tasks{padding:16px 14px;height:auto;}
 }
+
+/* ============ REFERENCE RESTYLE: uppercase bold-sans headings ============ */
+.q1td-greet,
+.q1x-head h2{ text-transform:uppercase; font-weight:800; letter-spacing:-.01em; }
+.q1td-colhd h3,
+.q1x-panel h3{ text-transform:uppercase; letter-spacing:.045em; font-weight:700; font-size:13.5px; }
+.q1x-head .kick{ color:var(--muted); }

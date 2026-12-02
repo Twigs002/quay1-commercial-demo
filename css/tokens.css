@@ -21,8 +21,9 @@
   --radius:10px; --radius-sm:7px;
   --shadow:0 1px 3px rgba(26,39,70,.08),0 6px 24px rgba(26,39,70,.07);
   --shadow-lg:0 12px 44px rgba(19,32,63,.22);
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --serif:Georgia,"Times New Roman",serif;
+  --font:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* reference redesign: no serif — display type is the same grotesque sans, heavier */
+  --serif:var(--font);
 }
 /* dark theme — toggled by data-theme="dark" on <html> */
 :root[data-theme="dark"]{
@@ -37,10 +38,12 @@
 html,body{margin:0;height:100%;}
 body{font-family:var(--font);color:var(--text);background:var(--app-bg);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
 .display{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;}
-h1,h2,h3,h4{font-family:var(--serif);color:var(--navy);margin:0;font-weight:600;}
+h1,h2,h3,h4{font-family:var(--font);color:var(--navy);margin:0;font-weight:700;letter-spacing:-.01em;}
 a{color:var(--royal);text-decoration:none;}
 button{font-family:var(--font);cursor:pointer;}
-.serif{font-family:var(--serif);}
+.serif{font-family:var(--font);}
+/* display numbers/headers: heavy grotesque */
+.display{font-family:var(--font);font-weight:800;letter-spacing:-.02em;}
 .muted{color:var(--muted);}
 .tabular{font-variant-numeric:tabular-nums;}
 

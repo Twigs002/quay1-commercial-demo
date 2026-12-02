@@ -1,0 +1,51 @@
+/* ============ LOGIN GATE (Google-styled) ============ */
+#login-screen{position:fixed;inset:0;z-index:5000;background:
+   radial-gradient(1100px 560px at 50% -5%, rgba(253,197,3,.14), transparent 60%),
+   linear-gradient(165deg,#3d5ba6 0%,#2c4788 45%,#1a2746 100%);
+   display:flex;align-items:center;justify-content:center;padding:20px;}
+#login-screen.hide{display:none;}
+.login-brand{position:absolute;top:30px;left:34px;display:flex;align-items:center;gap:12px;color:#fff;}
+.login-brand .mark{width:40px;height:40px;border:2px solid var(--gold);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--gold);font-weight:700;font-size:18px;}
+.login-brand .name{font-family:var(--serif);font-size:18px;}
+.login-brand .name small{display:block;font-family:var(--font);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:#9fb1c6;margin-top:2px;}
+
+.login-card{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);width:400px;max-width:100%;padding:40px 36px 30px;text-align:center;}
+.login-card h1{font-size:22px;margin-bottom:6px;}
+.login-card .sub{color:var(--muted);font-size:13px;margin-bottom:26px;}
+.gsi{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:1px solid #dadce0;border-radius:8px;background:#fff;padding:12px;font-size:14px;color:#3c4043;font-weight:600;transition:box-shadow .15s,background .15s;}
+.gsi:hover{box-shadow:0 1px 3px rgba(60,64,67,.25);background:#f8faff;}
+.gsi .g{width:20px;height:20px;}
+.login-sep{display:flex;align-items:center;gap:10px;margin:22px 0;color:var(--muted);font-size:11px;}
+.login-sep::before,.login-sep::after{content:"";height:1px;background:var(--line);flex:1;}
+.login-domain{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 13px;font-size:12px;color:var(--ink2);text-align:left;display:flex;gap:9px;align-items:flex-start;}
+.login-domain .lock{color:var(--gold);font-size:14px;}
+.login-err{background:#fce8e6;color:#c5221f;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-top:14px;text-align:left;display:none;}
+.login-err.show{display:block;}
+.login-foot{margin-top:24px;color:#9fb1c6;font-size:11px;}
+
+/* mock google account chooser */
+.gchooser{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px;}
+.gchooser.show{display:flex;}
+.gchooser-card{background:#fff;border-radius:12px;width:400px;max-width:100%;overflow:hidden;box-shadow:var(--shadow-lg);}
+.gchooser-head{padding:22px 24px 10px;text-align:center;border-bottom:1px solid #eee;}
+.gchooser-head .glogo{font-size:20px;font-weight:500;color:#5f6368;letter-spacing:-1px;}
+.gchooser-head .glogo b.b{color:#4285F4;}.gchooser-head .glogo b.r{color:#EA4335;}.gchooser-head .glogo b.y{color:#FBBC05;}.gchooser-head .glogo b.g{color:#34A853;}
+.gchooser-head h3{font-family:var(--font);font-weight:400;font-size:16px;color:#202124;margin-top:14px;}
+.gchooser-head .app{font-size:13px;color:#5f6368;}
+.gacct{display:flex;align-items:center;gap:13px;padding:13px 24px;cursor:pointer;}
+.gacct:hover{background:#f6f9fe;}
+.gacct .av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:14px;}
+.gacct .info b{display:block;font-size:14px;color:#202124;font-weight:500;}
+.gacct .info span{font-size:13px;color:#5f6368;}
+.gacct.use{color:#1a73e8;}
+.gacct.use .av{background:#f1f3f4;color:#5f6368;font-size:18px;}
+.guse-form{padding:10px 24px 20px;display:none;}
+.guse-form.show{display:block;}
+.guse-form input{width:100%;padding:12px;border:1px solid #dadce0;border-radius:6px;font-size:14px;margin-bottom:10px;}
+.guse-form .ferr{color:#d93025;font-size:12.5px;margin-bottom:8px;display:none;}
+.guse-form .ferr.show{display:block;}
+.gchooser-foot{padding:14px 24px;display:flex;justify-content:flex-end;gap:8px;}
+.gbtn{border:0;background:transparent;color:#1a73e8;font-weight:600;font-size:14px;padding:9px 14px;border-radius:6px;}
+.gbtn:hover{background:#f1f6fe;}
+.gbtn.primary{background:#1a73e8;color:#fff;}
+.gchooser-domainnote{padding:0 24px 18px;font-size:11.5px;color:#5f6368;}

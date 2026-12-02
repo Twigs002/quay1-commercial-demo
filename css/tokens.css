@@ -1,0 +1,43 @@
+/* ============================================================
+   QUAY 1 INTERNATIONAL REALTY — brand tokens
+   Palette sourced from the live Quay 1 brand / dashboard:
+   royal blue #3d5ba6 · yellow #fdc503 · red #d20a03 · navy #1a2746
+   ============================================================ */
+:root{
+  --royal:#3d5ba6; --royal2:#4c6bb8; --royal-soft:#e9edf7;
+  --navy:#1a2746; --navy2:#2c4788; --navy-ink:#13203f;
+  --yellow:#fdc503; --yellow-deep:#b98a02; --yellow-soft:#fff3d1;
+  --red:#d20a03; --red-soft:#fbe6e5;
+  --green:#2f8f63; --green-soft:#e4f3ec;
+  --amber:#e8a200;
+  /* legacy aliases so shared rules keep working */
+  --gold:var(--yellow); --gold-soft:var(--yellow-soft); --gold-deep:var(--yellow-deep);
+  --ink:#172033; --ink2:#3a4350; --muted:#6b7589;
+  --line:#d8e0ec; --line2:#e5eaf2; --bg:#f6f7fb; --white:#fff;
+  --radius:10px; --radius-sm:7px;
+  --shadow:0 1px 3px rgba(26,39,70,.08),0 6px 24px rgba(26,39,70,.07);
+  --shadow-lg:0 12px 44px rgba(19,32,63,.22);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--navy);margin:0;font-weight:600;}
+a{color:var(--royal);text-decoration:none;}
+button{font-family:var(--font);cursor:pointer;}
+.serif{font-family:var(--serif);}
+.muted{color:var(--muted);}
+.tabular{font-variant-numeric:tabular-nums;}
+
+/* status dots / pills (shared across modules) */
+.q-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:6px;}
+.q-dot.available{background:var(--green);}
+.q-dot.let{background:var(--red);}
+.q-dot.for_sale{background:var(--yellow);}
+.q-dot.owner_occupied{background:var(--royal);}
+.q-pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;}
+.q-pill.available{background:var(--green-soft);color:var(--green);}
+.q-pill.let{background:var(--red-soft);color:var(--red);}
+.q-pill.for_sale{background:var(--yellow-soft);color:var(--yellow-deep);}
+.q-pill.owner_occupied{background:var(--royal-soft);color:var(--royal);}

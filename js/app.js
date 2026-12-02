@@ -17,14 +17,23 @@
     if (Q1.Today && Q1.Today.render) Q1.Today.render(document.getElementById("view-today"));
     updateTasksBadge();
 
+    // detail panel overlays the stock sidebar when a pin is selected
+    function showDetail(building) {
+      if (!building || !(Q1.Detail && Q1.Detail.render) || !detailPanel) return;
+      Q1.Detail.render(building, detailPanel);
+      var back = document.createElement("button");
+      back.className = "q-btn ghost";
+      back.style.cssText = "margin:12px 16px 2px;";
+      back.textContent = "← Back to list";
+      back.addEventListener("click", function () { detailPanel.classList.remove("show"); });
+      detailPanel.insertBefore(back, detailPanel.firstChild);
+      detailPanel.classList.add("show");
+    }
+
     // 1. Map
     if (Q1.Map && Q1.Map.init) {
       Q1.Map.init("map");
-      if (Q1.Map.onSelect) {
-        Q1.Map.onSelect(function (building) {
-          if (Q1.Detail && Q1.Detail.render) Q1.Detail.render(building, detailPanel);
-        });
-      }
+      if (Q1.Map.onSelect) Q1.Map.onSelect(showDetail);
     }
 
     // 2. Filters drive what the map shows
@@ -35,9 +44,6 @@
     } else if (Q1.Map && Q1.Map.render) {
       Q1.Map.render((Q1.data && Q1.data.buildings) || []);
     }
-
-    // 3. Empty detail state
-    if (Q1.Detail && Q1.Detail.render) Q1.Detail.render(null, detailPanel);
 
     // 4. Nav tabs
     var navButtons = document.querySelectorAll(".nav button[data-view]");

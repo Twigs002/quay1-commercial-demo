@@ -1,20 +1,26 @@
 /* ============================================================
-   js/filters.js — Q1.Filters
-   Filter bar + owner search + tenant-requirement matcher.
+   js/filters.js — Q1.Filters  ("Map & Stock" left sidebar)
+   Builds the three-tab stock sidebar (Brief / Owners / Stock)
+   and the status chips that float over the map.
    Attaches to window.Q1.Filters. Vanilla JS, no deps.
-   Touches only #filter-bar, #owner-search, #enquiry-panel.
+   Touches only #map-chips, .stock-tabs, #tab-brief,
+   #tab-owners, #tab-stock. Reads window.Q1.data defensively.
    ============================================================ */
 (function () {
   window.Q1 = window.Q1 || {};
 
   var onChange = null;      // caller's callback -> onChange(filteredBuildings)
-  var els = {};             // cached control elements
+  var els = {};             // cached control elements / panes
 
   /* ---- defensive data access ------------------------------- */
   function data() { return (window.Q1 && Q1.data) || {}; }
   function buildings() { var d = data(); return Array.isArray(d.buildings) ? d.buildings : []; }
   function owners() { var d = data(); return Array.isArray(d.owners) ? d.owners : []; }
   function units(b) { return (b && Array.isArray(b.units)) ? b.units : []; }
+
+  function focusBuilding(id) {
+    if (id != null && Q1.Map && typeof Q1.Map.focus === "function") Q1.Map.focus(id);
+  }
 
   function uniqueSorted(values) {
     var seen = {}, out = [];
@@ -39,78 +45,100 @@
     o.value = value; o.textContent = label;
     return o;
   }
-  function ctl(labelText, control) {
-    var wrap = el("div", "ctl");
-    wrap.appendChild(el("label", null, labelText));
-    wrap.appendChild(control);
-    return wrap;
-  }
   function numInput(placeholder) {
     var i = document.createElement("input");
     i.type = "number"; i.min = "0"; i.step = "1";
+    i.className = "q1fl-input";
     if (placeholder) i.placeholder = placeholder;
     return i;
+  }
+  function field(labelText, control) {
+    var wrap = el("div", "q1fl-field");
+    wrap.appendChild(el("span", "q1fl-lbl", labelText));
+    wrap.appendChild(control);
+    return wrap;
   }
   function numVal(input) {
     if (!input) return null;
     var v = parseFloat(input.value);
     return (isNaN(v)) ? null : v;
   }
-
-  function money(n) {
+  function fmt(n) {
     if (n == null || isNaN(n)) return null;
-    return "R" + Number(n).toLocaleString("en-ZA");
+    return Number(n).toLocaleString("en-ZA");
   }
+  // "R 85/m²" (rental) or "R 4,500,000" (sale) or "POA"
+  function priceLine(u) {
+    if (u.grossRentalPerSqm != null && !isNaN(u.grossRentalPerSqm)) {
+      return "R " + fmt(u.grossRentalPerSqm) + "/m²";
+    }
+    if (u.salePrice != null && !isNaN(u.salePrice)) {
+      return "R " + fmt(u.salePrice);
+    }
+    return "POA";
+  }
+  function statusLabel(s) { return String(s || "").replace(/_/g, " "); }
 
   /* ---- styles (prefixed q1fl-) ----------------------------- */
   function injectStyles() {
     if (document.getElementById("q1fl-styles")) return;
     var css = "" +
-      "#filter-bar .q1fl-count{margin-left:auto;font-size:11.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;}" +
-      "#filter-bar .q1fl-count b{color:var(--text);}" +
-      /* status chip row (full-width, top of the bar) */
-      ".q1fl-chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex-basis:100%;width:100%;}" +
-      ".q1fl-chiprow .q1fl-chiplead{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);font-weight:700;margin-right:2px;}" +
-      ".q1fl-schip{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);transition:background .12s,color .12s,border-color .12s,box-shadow .12s;}" +
-      ".q1fl-schip .ct{font-weight:700;font-variant-numeric:tabular-nums;opacity:.9;}" +
-      ".q1fl-schip:hover{box-shadow:var(--shadow);}" +
-      ".q1fl-schip[data-status=\"available\"]{border-color:var(--green);color:var(--green);}" +
-      ".q1fl-schip[data-status=\"let\"]{border-color:var(--red);color:var(--red);}" +
-      ".q1fl-schip[data-status=\"for_sale\"]{border-color:var(--yellow-deep);color:var(--yellow-deep);}" +
-      ".q1fl-schip.on[data-status=\"available\"]{background:var(--green);color:#fff;border-color:var(--green);}" +
-      ".q1fl-schip.on[data-status=\"let\"]{background:var(--red);color:#fff;border-color:var(--red);}" +
-      ".q1fl-schip.on[data-status=\"for_sale\"]{background:var(--yellow);color:var(--navy);border-color:var(--yellow);}" +
-      /* make the built-in controls theme-aware (app.css hard-codes #fff) */
-      "#filter-bar .ctl select,#filter-bar .ctl input{background:var(--surface);color:var(--text);border-color:var(--border);}" +
-      ".q1fl-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);font-weight:600;margin-bottom:5px;display:block;}" +
-      ".q1fl-ochips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}" +
-      ".q1fl-ochip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);}" +
-      ".q1fl-ochip:hover{border-color:var(--royal);color:var(--royal);}" +
-      ".q1fl-ochip .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
-      ".q1fl-ochip .c{color:var(--text-muted);font-size:10px;white-space:nowrap;}" +
-      ".q1fl-enq{padding:12px 14px;}" +
-      ".q1fl-enq .q1fl-title{font-family:var(--serif);color:var(--text);font-size:14px;font-weight:600;margin-bottom:9px;}" +
-      ".q1fl-enq .q1fl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;}" +
-      ".q1fl-enq .ctl input,.q1fl-enq .ctl select{width:100%;background:var(--surface);color:var(--text);border-color:var(--border);}" +
-      ".q1fl-enq .q-btn{width:100%;}" +
-      ".q1fl-results{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;}" +
-      ".q1fl-row{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:7px;padding:8px 10px;cursor:pointer;background:var(--surface);transition:border-color .12s,box-shadow .12s;}" +
-      ".q1fl-row:hover{border-color:var(--royal);box-shadow:var(--shadow);}" +
-      ".q1fl-row .main{flex:1 1 auto;min-width:0;}" +
-      ".q1fl-row .top{display:flex;align-items:center;gap:8px;}" +
-      ".q1fl-row .bn{font-weight:600;color:var(--text);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
-      ".q1fl-row .sub{color:var(--text-muted);font-size:11px;margin-top:2px;}" +
-      ".q1fl-row .specs{font-size:11.5px;color:var(--text-muted);margin-top:4px;}" +
-      ".q1fl-row .specs b{color:var(--text);font-weight:600;}" +
-      /* fit % badge (big, right-aligned) */
-      ".q1fl-fit{flex:0 0 auto;text-align:right;font-family:var(--serif);font-weight:700;font-size:21px;line-height:1;color:var(--royal);}" +
-      ".q1fl-fit small{display:block;font-family:var(--font);font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);margin-top:3px;}" +
-      ".q1fl-fit.high{color:var(--green);}" +
-      ".q1fl-fit.mid{color:var(--royal);}" +
-      ".q1fl-fit.low{color:var(--text-muted);}" +
-      ".q1fl-empty{color:var(--text-muted);font-size:12px;text-align:center;padding:16px 8px;}" +
-      /* narrow screens: let the bar wrap gracefully */
-      "@media (max-width:900px){#filter-bar{gap:8px;}#filter-bar .ctl input{width:72px;}.q1fl-chiprow{gap:6px;}.q1fl-enq .q1fl-grid{grid-template-columns:1fr;}#filter-bar .q1fl-count{margin-left:0;flex-basis:100%;}}";
+      /* ---------- status chips floating over the map ---------- */
+      "#map-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}" +
+      ".q1fl-chip{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:7px;" +
+        "font-family:var(--font);font-size:12px;font-weight:600;line-height:1;padding:7px 13px;border-radius:22px;" +
+        "border:1px solid var(--border);background:var(--surface);color:var(--text);" +
+        "box-shadow:var(--shadow);transition:background .12s,color .12s,border-color .12s,box-shadow .12s,transform .08s;}" +
+      ".q1fl-chip:hover{transform:translateY(-1px);}" +
+      ".q1fl-chip .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;}" +
+      ".q1fl-chip .ct{font-weight:800;font-variant-numeric:tabular-nums;}" +
+      ".q1fl-chip[data-status=\"available\"] .dot{background:var(--green);}" +
+      ".q1fl-chip[data-status=\"let\"] .dot{background:var(--red);}" +
+      ".q1fl-chip[data-status=\"for_sale\"] .dot{background:var(--yellow);}" +
+      ".q1fl-chip.on[data-status=\"available\"]{background:var(--green);color:#fff;border-color:var(--green);}" +
+      ".q1fl-chip.on[data-status=\"let\"]{background:var(--red);color:#fff;border-color:var(--red);}" +
+      ".q1fl-chip.on[data-status=\"for_sale\"]{background:var(--yellow);color:var(--navy);border-color:var(--yellow);}" +
+      ".q1fl-chip.on .dot{background:currentColor;}" +
+      ".q1fl-chip.q1fl-sat{gap:6px;}" +
+      ".q1fl-chip.q1fl-sat .ic{font-size:13px;line-height:1;}" +
+      ".q1fl-chip.q1fl-sat.on{background:var(--royal);color:#fff;border-color:var(--royal);}" +
+      /* ---------- sidebar panes ---------- */
+      ".stock-pane .q1fl-scroll,.q1fl-pane{display:flex;flex-direction:column;min-height:0;}" +
+      ".q1fl-sec-lbl{font-family:var(--font);font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--text-muted);}" +
+      /* brief form */
+      ".q1fl-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px 14px 4px;}" +
+      ".q1fl-field{display:flex;flex-direction:column;gap:5px;min-width:0;}" +
+      ".q1fl-field.wide{grid-column:1 / -1;}" +
+      ".q1fl-lbl{font-family:var(--font);font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--text-muted);}" +
+      ".q1fl-input,.q1fl-select{width:100%;font-family:var(--font);font-size:13px;color:var(--text);" +
+        "background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;outline:none;transition:border-color .12s,box-shadow .12s;}" +
+      ".q1fl-input:focus,.q1fl-select:focus{border-color:var(--royal);box-shadow:0 0 0 3px var(--royal-soft);}" +
+      /* ranked list */
+      ".q1fl-listhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 14px 8px;border-top:1px solid var(--border);margin-top:8px;}" +
+      ".q1fl-listhead .n{font-family:var(--font);font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--text);}" +
+      ".q1fl-listhead .n b{color:var(--royal);}" +
+      ".q1fl-listhead .by{font-size:11px;color:var(--text-muted);white-space:nowrap;}" +
+      ".q1fl-list{display:flex;flex-direction:column;overflow-y:auto;flex:1 1 auto;min-height:0;}" +
+      ".q1fl-list.cap{max-height:none;}" +
+      ".q1fl-item{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;" +
+        "border-bottom:1px solid var(--border);background:transparent;transition:background .12s;}" +
+      ".q1fl-item:hover{background:var(--surface-2);}" +
+      ".q1fl-item .main{flex:1 1 auto;min-width:0;}" +
+      ".q1fl-item .bn{font-family:var(--font);font-weight:700;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
+      ".q1fl-item .sub{font-size:11.5px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
+      ".q1fl-item .specs{font-size:11.5px;color:var(--text-muted);margin-top:3px;}" +
+      ".q1fl-item .right{flex:0 0 auto;text-align:right;}" +
+      ".q1fl-fit{font-family:var(--serif);font-weight:800;font-size:22px;line-height:1;color:var(--royal);}" +
+      ".q1fl-fit.high{color:var(--green);}.q1fl-fit.mid{color:var(--royal);}.q1fl-fit.low{color:var(--text-muted);}" +
+      ".q1fl-item .right .pr{font-size:11px;color:var(--text-muted);margin-top:4px;white-space:nowrap;}" +
+      ".q1fl-item .right .pill-wrap{margin-top:5px;}" +
+      /* owners */
+      ".q1fl-searchwrap{padding:14px 14px 6px;}" +
+      ".q1fl-owner .top{display:flex;align-items:center;gap:8px;}" +
+      ".q1fl-owner .cnt{font-size:11.5px;color:var(--text-muted);white-space:nowrap;}" +
+      /* misc */
+      ".q1fl-empty{color:var(--text-muted);font-size:12.5px;text-align:center;padding:26px 14px;}" +
+      "@media (max-width:640px){.q1fl-form{grid-template-columns:1fr;}}";
     var s = el("style");
     s.id = "q1fl-styles";
     s.textContent = css;
@@ -118,64 +146,33 @@
   }
 
   /* ========================================================= */
-  /*  FILTER BAR                                               */
+  /*  TABS                                                     */
   /* ========================================================= */
-  function buildFilterBar() {
-    var bar = document.getElementById("filter-bar");
-    if (!bar) return;
-    bar.innerHTML = "";
-
-    // Status filter chips (multi-select, live counts) — full-width top row
-    var chiprow = buildStatusChips();
-
-    // Suburb
-    els.suburb = document.createElement("select");
-    els.suburb.appendChild(option("", "All suburbs"));
-    uniqueSorted(buildings().map(function (b) { return b.suburb; }))
-      .forEach(function (s) { els.suburb.appendChild(option(s, s)); });
-
-    // Unit size min / max
-    els.sizeMin = numInput("min");
-    els.sizeMax = numInput("max");
-
-    // Min amps
-    els.amps = numInput("amps");
-
-    // Zoning
-    els.zoning = document.createElement("select");
-    els.zoning.appendChild(option("", "All zoning"));
-    uniqueSorted(buildings().map(function (b) { return b.zoning; }))
-      .forEach(function (z) { els.zoning.appendChild(option(z, z)); });
-
-    // Reset
-    var reset = el("button", "q-btn ghost", "Reset");
-    reset.type = "button";
-    reset.addEventListener("click", resetAll);
-
-    // Live count
-    els.count = el("div", "q1fl-count");
-
-    bar.appendChild(chiprow);
-    bar.appendChild(ctl("Suburb", els.suburb));
-    bar.appendChild(ctl("Size min m²", els.sizeMin));
-    bar.appendChild(ctl("Size max m²", els.sizeMax));
-    bar.appendChild(ctl("Min amps", els.amps));
-    bar.appendChild(ctl("Zoning", els.zoning));
-    bar.appendChild(reset);
-    bar.appendChild(els.count);
-
-    ["suburb", "sizeMin", "sizeMax", "amps", "zoning"].forEach(function (k) {
-      var ev = (els[k].tagName === "SELECT") ? "change" : "input";
-      els[k].addEventListener(ev, recompute);
+  function wireTabs() {
+    var tabs = document.querySelectorAll(".stock-tab");
+    if (!tabs || !tabs.length) return;
+    Array.prototype.forEach.call(tabs, function (btn) {
+      btn.addEventListener("click", function () {
+        var name = btn.getAttribute("data-tab");
+        Array.prototype.forEach.call(tabs, function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        ["brief", "owners", "stock"].forEach(function (n) {
+          var pane = document.getElementById("tab-" + n);
+          if (pane) pane.classList.toggle("active", n === name);
+        });
+      });
     });
   }
 
-  // Build the status chip row: "Available n · Let n · For sale n".
-  // Multi-select toggle; active statuses live in els.activeStatus.
+  /* ========================================================= */
+  /*  STATUS CHIPS  (into #map-chips)                          */
+  /* ========================================================= */
   function buildStatusChips() {
+    var host = document.getElementById("map-chips");
+    if (!host) return;
+    host.innerHTML = "";
     if (!els.activeStatus) els.activeStatus = {};
-    var row = el("div", "q1fl-chiprow");
-    row.appendChild(el("span", "q1fl-chiplead", "Status"));
 
     // live counts over ALL buildings, by building status
     var counts = {};
@@ -188,9 +185,10 @@
     [["available", "Available"], ["let", "Let"], ["for_sale", "For sale"]]
       .forEach(function (p) {
         var key = p[0];
-        var chip = el("div", "q1fl-schip");
+        var chip = el("div", "q1fl-chip");
         chip.setAttribute("data-status", key);
         if (els.activeStatus[key]) chip.className += " on";
+        chip.appendChild(el("span", "dot"));
         chip.appendChild(el("span", "lb", p[1]));
         chip.appendChild(el("span", "ct", String(counts[key] || 0)));
         chip.addEventListener("click", function () {
@@ -200,69 +198,226 @@
           recompute();
         });
         els.statusChips[key] = chip;
-        row.appendChild(chip);
+        host.appendChild(chip);
       });
-    return row;
-  }
 
-  function resetAll() {
-    ["suburb", "zoning"].forEach(function (k) { if (els[k]) els[k].value = ""; });
-    ["sizeMin", "sizeMax", "amps"].forEach(function (k) { if (els[k]) els[k].value = ""; });
-    els.activeStatus = {};
-    if (els.statusChips) {
-      Object.keys(els.statusChips).forEach(function (k) { els.statusChips[k].classList.remove("on"); });
-    }
-    if (els.ownerSearch) els.ownerSearch.value = "";
-    recompute();
-  }
-
-  // A building passes the filter bar if it matches suburb/status/zoning AND
-  // (when size/amps constraints are set) at least one unit satisfies them.
-  function passesFilterBar(b) {
-    var suburb = els.suburb ? els.suburb.value : "";
-    var zoning = els.zoning ? els.zoning.value : "";
-    var sMin = numVal(els.sizeMin), sMax = numVal(els.sizeMax), aMin = numVal(els.amps);
-
-    var active = els.activeStatus || {};
-    var activeKeys = Object.keys(active);
-
-    if (suburb && String(b.suburb) !== suburb) return false;
-    if (activeKeys.length && !active[String(b.status)]) return false;
-    if (zoning && String(b.zoning) !== zoning) return false;
-
-    if (sMin == null && sMax == null && aMin == null) return true;
-
-    return units(b).some(function (u) {
-      var sz = Number(u.sizeSqm), amp = Number(u.amps);
-      if (sMin != null && !(sz >= sMin)) return false;
-      if (sMax != null && !(sz <= sMax)) return false;
-      if (aMin != null && !(amp >= aMin)) return false;
-      return true;
+    // Satellite toggle (guarded — map.js may not expose it)
+    var sat = el("div", "q1fl-chip q1fl-sat");
+    sat.appendChild(el("span", "ic", "🛰"));   // satellite emoji
+    sat.appendChild(el("span", "lb", "Satellite"));
+    sat.addEventListener("click", function () {
+      if (Q1.Map && typeof Q1.Map.toggleSatellite === "function") Q1.Map.toggleSatellite();
+      sat.classList.toggle("on");
     });
+    host.appendChild(sat);
   }
 
   /* ========================================================= */
-  /*  OWNER SEARCH                                             */
+  /*  BRIEF PANE  (#tab-brief)                                 */
   /* ========================================================= */
-  function buildOwnerSearch() {
-    var host = document.getElementById("owner-search");
+  function buildBrief() {
+    var host = document.getElementById("tab-brief");
     if (!host) return;
     host.innerHTML = "";
 
-    host.appendChild(el("label", "q1fl-label", "Search owner / company"));
-    els.ownerSearch = document.createElement("input");
-    els.ownerSearch.type = "text";
-    els.ownerSearch.className = "q-input";
-    els.ownerSearch.placeholder = "e.g. Growthpoint, Leo Chetty…";
-    host.appendChild(els.ownerSearch);
+    var form = el("div", "q1fl-form");
 
-    els.ownerChips = el("div", "q1fl-ochips");
-    host.appendChild(els.ownerChips);
+    els.sizeMin = numInput("e.g. 200");
+    els.sizeMax = numInput("e.g. 1500");
+    els.amps = numInput("e.g. 100");
+
+    els.type = el("select", "q1fl-select");
+    [["", "Any"], ["Industrial", "Industrial"], ["Office", "Office"],
+     ["Warehouse", "Warehouse"], ["Retail", "Retail"]]
+      .forEach(function (p) { els.type.appendChild(option(p[0], p[1])); });
+
+    els.suburb = el("select", "q1fl-select");
+    els.suburb.appendChild(option("", "Any"));
+    uniqueSorted(buildings().map(function (b) { return b.suburb; }))
+      .forEach(function (s) { els.suburb.appendChild(option(s, s)); });
+
+    form.appendChild(field("Min m²", els.sizeMin));
+    form.appendChild(field("Max m²", els.sizeMax));
+    form.appendChild(field("Min amps", els.amps));
+    form.appendChild(field("Type", els.type));
+    var sf = field("Suburb", els.suburb); sf.className = "q1fl-field wide";
+    form.appendChild(sf);
+    host.appendChild(form);
+
+    // live ranked list header
+    var head = el("div", "q1fl-listhead");
+    els.fitCountLabel = el("div", "n");
+    els.fitCountLabel.innerHTML = "<b>0</b> UNITS FIT";
+    head.appendChild(els.fitCountLabel);
+    head.appendChild(el("div", "by", "Ranked by fit"));
+    host.appendChild(head);
+
+    els.fitList = el("div", "q1fl-list");
+    host.appendChild(els.fitList);
+
+    ["sizeMin", "sizeMax", "amps", "type", "suburb"].forEach(function (k) {
+      var ev = (els[k].tagName === "SELECT") ? "change" : "input";
+      els[k].addEventListener(ev, recompute);
+    });
+  }
+
+  // Current brief filter values.
+  function briefReq() {
+    var sMin = numVal(els.sizeMin), sMax = numVal(els.sizeMax);
+    var mid;
+    if (sMin != null && sMax != null) mid = (sMin + sMax) / 2;
+    else if (sMin != null) mid = sMin;
+    else if (sMax != null) mid = sMax;
+    else mid = 0;
+    return {
+      sMin: sMin, sMax: sMax, mid: mid,
+      hasSize: (sMin != null || sMax != null),
+      aMin: numVal(els.amps),
+      type: els.type ? els.type.value : "",
+      suburb: els.suburb ? els.suburb.value : ""
+    };
+  }
+
+  // Hard match: a unit must satisfy every set brief constraint.
+  function unitMatches(b, u, req) {
+    if (req.suburb && String(b.suburb) !== req.suburb) return false;
+    if (req.type && String(u.unitType) !== req.type) return false;
+    var sz = Number(u.sizeSqm), amp = Number(u.amps);
+    if (req.sMin != null && !(sz >= req.sMin)) return false;
+    if (req.sMax != null && !(sz <= req.sMax)) return false;
+    if (req.aMin != null && !(amp >= req.aMin)) return false;
+    return true;
+  }
+
+  // Fit % among already-matching units. 100 − penalty; clamped 0–100.
+  function fitScore(u, req) {
+    var sz = Number(u.sizeSqm); if (isNaN(sz)) sz = 0;
+    var amp = Number(u.amps); if (isNaN(amp)) amp = 0;
+
+    if (req.hasSize) {
+      var penalty = 0;
+      if (req.sMin != null && req.sMax != null && req.sMax >= req.sMin) {
+        var half = (req.sMax - req.sMin) / 2 || 1;
+        penalty += Math.min(25, (Math.abs(sz - req.mid) / half) * 25);
+      } else {
+        var ref = req.mid || 1;
+        penalty += Math.min(25, (Math.abs(sz - ref) / ref) * 25);
+      }
+      if (req.aMin != null && req.aMin > 0) {
+        var surplus = (amp - req.aMin) / req.aMin;   // >=0 (already matched)
+        penalty += Math.min(10, Math.abs(surplus) * 6);
+      }
+      return clampScore(100 - penalty);
+    }
+
+    if (req.aMin != null && req.aMin > 0) {
+      // no size brief — reward meeting amps tightly, mild penalty for big surplus
+      var over = (amp - req.aMin) / req.aMin;
+      return clampScore(100 - Math.min(35, Math.max(0, over) * 18));
+    }
+
+    // no numeric brief at all — rank by size relative to the biggest candidate
+    if (req.maxSz) return clampScore(55 + 45 * (sz / req.maxSz));
+    return 80;
+  }
+  function clampScore(n) {
+    n = Math.round(n);
+    if (n < 0) n = 0;
+    if (n > 100) n = 100;
+    return n;
+  }
+
+  // Build the ranked fit list from the current brief filters (all buildings).
+  function renderFitList(req) {
+    if (!els.fitList) return;
+
+    var matches = [];
+    var maxSz = 0;
+    buildings().forEach(function (b) {
+      units(b).forEach(function (u) {
+        if (!unitMatches(b, u, req)) return;
+        var sz = Number(u.sizeSqm); if (!isNaN(sz) && sz > maxSz) maxSz = sz;
+        matches.push({ b: b, u: u });
+      });
+    });
+    req.maxSz = maxSz;
+
+    matches.forEach(function (m) {
+      m.fit = fitScore(m.u, req);
+      var sz = Number(m.u.sizeSqm);
+      m.dist = Math.abs((isNaN(sz) ? 0 : sz) - req.mid);
+    });
+    matches.sort(function (x, y) { return (y.fit - x.fit) || (x.dist - y.dist); });
+
+    if (els.fitCountLabel) {
+      els.fitCountLabel.innerHTML = "<b>" + matches.length + "</b> UNIT" +
+        (matches.length === 1 ? "" : "S") + " FIT";
+    }
+
+    els.fitList.innerHTML = "";
+    if (!matches.length) {
+      els.fitList.appendChild(el("div", "q1fl-empty", "No units match this brief."));
+      return;
+    }
+    matches.forEach(function (m) {
+      els.fitList.appendChild(fitRow(m));
+    });
+  }
+
+  function fitRow(m) {
+    var u = m.u, b = m.b;
+    var row = el("div", "q1fl-item");
+
+    var main = el("div", "main");
+    main.appendChild(el("div", "bn", b.name || b.address || "Property"));
+    main.appendChild(el("div", "sub",
+      (b.suburb || "") + (u.unitNo != null ? " · Unit " + u.unitNo : "")));
+    main.appendChild(el("div", "specs",
+      (u.sizeSqm != null ? fmt(u.sizeSqm) + " m²" : "— m²") +
+      " · " + (u.amps != null ? u.amps + "A" : "—A") +
+      " · " + (u.unitType || "—")));
+    row.appendChild(main);
+
+    var right = el("div", "right");
+    var tier = (m.fit >= 85) ? "high" : (m.fit >= 60 ? "mid" : "low");
+    right.appendChild(el("div", "q1fl-fit " + tier, m.fit + "%"));
+    right.appendChild(el("div", "pr", priceLine(u)));
+    row.appendChild(right);
+
+    row.addEventListener("click", function () { focusBuilding(b.id); });
+    return row;
+  }
+
+  /* ========================================================= */
+  /*  OWNERS PANE  (#tab-owners)                               */
+  /* ========================================================= */
+  function buildOwners() {
+    var host = document.getElementById("tab-owners");
+    if (!host) return;
+    host.innerHTML = "";
+
+    var wrap = el("div", "q1fl-searchwrap");
+    wrap.appendChild(el("span", "q1fl-sec-lbl", "Find owner"));
+    els.ownerSearch = el("input", "q1fl-input");
+    els.ownerSearch.type = "text";
+    els.ownerSearch.placeholder = "Search owner / company";
+    els.ownerSearch.style.marginTop = "6px";
+    wrap.appendChild(els.ownerSearch);
+    host.appendChild(wrap);
+
+    els.ownerList = el("div", "q1fl-list");
+    host.appendChild(els.ownerList);
 
     els.ownerSearch.addEventListener("input", recompute);
   }
 
-  // Owners matching the current query (empty -> null = no constraint).
+  function ownerBuildings(ownerId) {
+    return buildings().filter(function (b) {
+      return Array.isArray(b.ownerIds) && b.ownerIds.indexOf(ownerId) !== -1;
+    });
+  }
+
+  // Owners matching the query (null = no query / no constraint).
   function matchedOwners() {
     var q = (els.ownerSearch ? els.ownerSearch.value : "").trim().toLowerCase();
     if (!q) return null;
@@ -273,191 +428,107 @@
     });
   }
 
-  function ownerBuildings(ownerId) {
-    return buildings().filter(function (b) {
-      return Array.isArray(b.ownerIds) && b.ownerIds.indexOf(ownerId) !== -1;
-    });
-  }
+  function renderOwnerList() {
+    if (!els.ownerList) return;
+    els.ownerList.innerHTML = "";
+    var matched = matchedOwners();
+    var list = matched || owners();
 
-  function renderOwnerChips(matched) {
-    if (!els.ownerChips) return;
-    els.ownerChips.innerHTML = "";
-    if (!matched) return;
-    if (!matched.length) {
-      els.ownerChips.appendChild(el("div", "q1fl-empty", "No owners match"));
+    if (!list.length) {
+      els.ownerList.appendChild(el("div", "q1fl-empty",
+        matched ? "No owners match." : "No owners on the book."));
       return;
     }
-    matched.forEach(function (o) {
+    list.forEach(function (o) {
       var owned = ownerBuildings(o.id);
-      var chip = el("div", "q-chip q1fl-ochip");
-      chip.title = "Focus first property";
-      chip.appendChild(el("span", "n", o.companyName || o.entityName || o.contact || "Owner"));
-      chip.appendChild(el("span", "c", "· " + owned.length + " building" + (owned.length === 1 ? "" : "s")));
-      chip.addEventListener("click", function () {
-        if (owned.length && Q1.Map && Q1.Map.focus) Q1.Map.focus(owned[0].id);
+      var row = el("div", "q1fl-item q1fl-owner");
+      var main = el("div", "main");
+      var top = el("div", "top");
+      top.appendChild(el("div", "bn", o.companyName || o.entityName || o.contact || "Owner"));
+      main.appendChild(top);
+      main.appendChild(el("div", "cnt", "· " + owned.length +
+        " building" + (owned.length === 1 ? "" : "s")));
+      if (o.contact && (o.companyName || o.entityName)) {
+        main.appendChild(el("div", "sub", o.contact));
+      }
+      row.appendChild(main);
+      row.addEventListener("click", function () {
+        if (owned.length) focusBuilding(owned[0].id);
       });
-      els.ownerChips.appendChild(chip);
+      els.ownerList.appendChild(row);
     });
   }
 
   /* ========================================================= */
-  /*  ENQUIRY / REQUIREMENT MATCHER                           */
+  /*  STOCK PANE  (#tab-stock) — flat list of every unit       */
   /* ========================================================= */
-  function buildEnquiry() {
-    var host = document.getElementById("enquiry-panel");
+  function buildStock() {
+    var host = document.getElementById("tab-stock");
     if (!host) return;
     host.innerHTML = "";
 
-    var wrap = el("div", "q1fl-enq");
-    wrap.appendChild(el("div", "q1fl-title", "Tenant requirement → match"));
-
-    var grid = el("div", "q1fl-grid");
-    els.enqSizeMin = numInput("min");
-    els.enqSizeMax = numInput("max");
-    els.enqAmps = numInput("amps");
-    els.enqSuburb = document.createElement("select");
-    els.enqSuburb.appendChild(option("", "Any suburb"));
-    uniqueSorted(buildings().map(function (b) { return b.suburb; }))
-      .forEach(function (s) { els.enqSuburb.appendChild(option(s, s)); });
-
-    grid.appendChild(ctl("Size min m²", els.enqSizeMin));
-    grid.appendChild(ctl("Size max m²", els.enqSizeMax));
-    grid.appendChild(ctl("Min amps", els.enqAmps));
-    grid.appendChild(ctl("Suburb", els.enqSuburb));
-    wrap.appendChild(grid);
-
-    var find = el("button", "q-btn gold", "Find units");
-    find.type = "button";
-    find.addEventListener("click", runEnquiry);
-    wrap.appendChild(find);
-
-    els.enqResults = el("div", "q1fl-results");
-    wrap.appendChild(els.enqResults);
-
-    host.appendChild(wrap);
-  }
-
-  // Fit % = 100 − penalty. Penalty grows with distance of unit size from the
-  // requested range/midpoint and with an amps shortfall. Clamped 0–100.
-  function fitScore(u, req) {
-    var sz = Number(u.sizeSqm); if (isNaN(sz)) sz = 0;
-    var amp = Number(u.amps); if (isNaN(amp)) amp = 0;
-    var sMin = req.sMin, sMax = req.sMax, mid = req.mid;
-    var penalty = 0;
-
-    if (sMin != null && sMax != null && sMax >= sMin) {
-      var half = (sMax - sMin) / 2 || 1;
-      if (sz >= sMin && sz <= sMax) {
-        // inside the range — small penalty for drifting off the midpoint
-        penalty += Math.min(15, (Math.abs(sz - mid) / half) * 15);
-      } else {
-        // outside the range — larger penalty that grows with the overshoot
-        var over = (sz < sMin) ? (sMin - sz) : (sz - sMax);
-        penalty += 25 + Math.min(45, (over / half) * 30);
-      }
-    } else if (sMin != null || sMax != null) {
-      var ref = mid || 1;
-      penalty += Math.min(30, (Math.abs(sz - ref) / ref) * 25);
-      if (sMin != null && sz < sMin) penalty += 15;
-      if (sMax != null && sz > sMax) penalty += 15;
-    }
-
-    if (req.aMin != null && amp < req.aMin) {
-      var short = (req.aMin - amp) / req.aMin;   // fraction short
-      penalty += 10 + Math.min(25, short * 30);
-    }
-
-    var score = Math.round(100 - penalty);
-    if (score < 0) score = 0;
-    if (score > 100) score = 100;
-    return score;
-  }
-
-  function runEnquiry() {
-    if (!els.enqResults) return;
-    var sMin = numVal(els.enqSizeMin), sMax = numVal(els.enqSizeMax);
-    var aMin = numVal(els.enqAmps);
-    var suburb = els.enqSuburb ? els.enqSuburb.value : "";
-
-    // midpoint of the requested range for ranking
-    var mid;
-    if (sMin != null && sMax != null) mid = (sMin + sMax) / 2;
-    else if (sMin != null) mid = sMin;
-    else if (sMax != null) mid = sMax;
-    else mid = 0;
-
-    var req = { sMin: sMin, sMax: sMax, aMin: aMin, mid: mid };
-
-    // suburb + availability are hard constraints; size/amps drive the fit score
-    var matches = [];
+    var rows = [];
     buildings().forEach(function (b) {
-      if (suburb && String(b.suburb) !== suburb) return;
-      units(b).forEach(function (u) {
-        if (u.status !== "available" && u.status !== "for_sale") return;
-        var fit = fitScore(u, req);
-        var sz = Number(u.sizeSqm);
-        matches.push({ b: b, u: u, fit: fit, dist: Math.abs((isNaN(sz) ? 0 : sz) - mid) });
-      });
+      units(b).forEach(function (u) { rows.push({ b: b, u: u }); });
     });
 
-    // best fit first; tie-break on closeness to the requested midpoint
-    matches.sort(function (x, y) { return (y.fit - x.fit) || (x.dist - y.dist); });
-    renderEnquiryResults(matches);
+    var head = el("div", "q1fl-listhead");
+    head.style.borderTop = "none";
+    head.style.marginTop = "0";
+    var n = el("div", "n");
+    n.innerHTML = "<b>" + rows.length + "</b> UNIT" + (rows.length === 1 ? "" : "S") + " ON THE BOOK";
+    head.appendChild(n);
+    host.appendChild(head);
+
+    var list = el("div", "q1fl-list");
+    if (!rows.length) {
+      list.appendChild(el("div", "q1fl-empty", "No stock loaded."));
+    } else {
+      rows.forEach(function (r) { list.appendChild(stockRow(r)); });
+    }
+    host.appendChild(list);
   }
 
-  function renderEnquiryResults(matches) {
-    els.enqResults.innerHTML = "";
-    if (!matches.length) {
-      els.enqResults.appendChild(el("div", "q1fl-empty", "No matching units"));
-      return;
-    }
-    matches.forEach(function (m) {
-      var u = m.u, b = m.b;
-      var row = el("div", "q1fl-row");
+  function stockRow(r) {
+    var u = r.u, b = r.b;
+    var row = el("div", "q1fl-item");
 
-      var main = el("div", "main");
+    var main = el("div", "main");
+    main.appendChild(el("div", "bn", b.name || b.address || "Property"));
+    main.appendChild(el("div", "sub",
+      (b.suburb || "") +
+      (u.unitNo != null ? " · Unit " + u.unitNo : "") +
+      (u.sizeSqm != null ? " · " + fmt(u.sizeSqm) + " m²" : "") +
+      (u.amps != null ? " · " + u.amps + "A" : "")));
+    row.appendChild(main);
 
-      var top = el("div", "top");
-      top.appendChild(el("div", "bn", b.name || b.address || "Property"));
-      var pill = el("span", "q-pill " + (u.status || ""));
-      pill.textContent = (u.status || "").replace("_", " ");
-      top.appendChild(pill);
-      main.appendChild(top);
+    var right = el("div", "right");
+    var pillWrap = el("div", "pill-wrap");
+    var pill = el("span", "q-pill " + (u.status || ""));
+    pill.textContent = statusLabel(u.status);
+    pillWrap.appendChild(pill);
+    right.appendChild(pillWrap);
+    right.appendChild(el("div", "pr", priceLine(u)));
+    row.appendChild(right);
 
-      main.appendChild(el("div", "sub", (b.suburb || "") + (u.unitNo ? " · Unit " + u.unitNo : "")));
-
-      var price = (u.grossRentalPerSqm != null)
-        ? money(u.grossRentalPerSqm) + "/m²"
-        : (u.salePrice != null ? money(u.salePrice) + " sale" : "POA");
-      var specs = el("div", "specs");
-      specs.innerHTML = "<b>" + (u.sizeSqm != null ? Number(u.sizeSqm).toLocaleString("en-ZA") : "—") +
-        " m²</b> · " + (u.amps != null ? u.amps + " amps" : "— amps") +
-        " · " + price;
-      main.appendChild(specs);
-      row.appendChild(main);
-
-      // big, right-aligned fit %
-      var tier = (m.fit >= 85) ? "high" : (m.fit >= 60 ? "mid" : "low");
-      var fit = el("div", "q1fl-fit " + tier);
-      fit.appendChild(document.createTextNode(m.fit + "%"));
-      fit.appendChild(el("small", null, "fit"));
-      row.appendChild(fit);
-
-      row.addEventListener("click", function () {
-        if (Q1.Map && Q1.Map.focus) Q1.Map.focus(b.id);
-      });
-      els.enqResults.appendChild(row);
-    });
+    row.addEventListener("click", function () { focusBuilding(b.id); });
+    return row;
   }
 
   /* ========================================================= */
-  /*  RECOMPUTE (filter bar  ∩  owner search)                 */
+  /*  RECOMPUTE — brief ∩ owner search ∩ status chips → pins   */
   /* ========================================================= */
   function recompute() {
-    var all = buildings();
-    var matched = matchedOwners();
-    renderOwnerChips(matched);
+    var req = briefReq();
 
+    // refresh the Brief ranked list (brief filters only)
+    renderFitList(req);
+
+    // refresh the Owners list (reflects the current query)
+    renderOwnerList();
+
+    // owner-search constraint (null = no constraint)
+    var matched = matchedOwners();
     var ownerSet = null;
     if (matched) {
       ownerSet = {};
@@ -466,15 +537,19 @@
       });
     }
 
-    var filtered = all.filter(function (b) {
-      if (!passesFilterBar(b)) return false;
+    var active = els.activeStatus || {};
+    var activeKeys = Object.keys(active);
+    var briefActive = (req.hasSize || req.aMin != null || req.type || req.suburb);
+
+    var filtered = buildings().filter(function (b) {
+      if (activeKeys.length && !active[String(b.status)]) return false;
       if (ownerSet && !ownerSet[b.id]) return false;
+      if (briefActive) {
+        var hit = units(b).some(function (u) { return unitMatches(b, u, req); });
+        if (!hit) return false;
+      }
       return true;
     });
-
-    if (els.count) {
-      els.count.innerHTML = "<b>" + filtered.length + "</b> of " + all.length + " properties";
-    }
 
     if (typeof onChange === "function") onChange(filtered);
   }
@@ -484,10 +559,13 @@
     init: function (cb) {
       onChange = cb;
       injectStyles();
-      buildFilterBar();
-      buildOwnerSearch();
-      buildEnquiry();
-      recompute();   // shows everything on load + sets count
+      wireTabs();
+      buildStatusChips();
+      buildBrief();
+      buildOwners();
+      buildStock();
+      recompute();                       // populate Brief list + first onChange
+      if (typeof onChange === "function") onChange(buildings());  // all pins on load
     }
   };
 })();

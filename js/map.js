@@ -134,6 +134,8 @@
   var _markerById = {};
   var _selectCb = null;
   var _didFit = false;
+  var _osm = null, _sat = null, _satOn = false;
+  var _pending = null;
 
   var Map = {
     init: function (containerId) {
@@ -153,16 +155,29 @@
         { maxZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics" }
       );
 
+      _osm = osm; _sat = sat; _satOn = false;
       osm.addTo(_map); // default = Map
-      L.control.layers({ "Map": osm, "Satellite": sat }, null, { position: "topright" }).addTo(_map);
       L.control.scale({ position: "bottomleft", imperial: false }).addTo(_map);
 
       return _map;
     },
 
+    toggleSatellite: function () {
+      if (!_map || !_osm || !_sat) return _satOn;
+      _satOn = !_satOn;
+      if (_satOn) { _map.removeLayer(_osm); _sat.addTo(_map); }
+      else { _map.removeLayer(_sat); _osm.addTo(_map); }
+      return _satOn;
+    },
+
     render: function (list) {
       if (!_map) return;
       list = list || buildings();
+
+      // if the map container is hidden (0x0), defer until it becomes visible (resize)
+      var sz = _map.getSize && _map.getSize();
+      if (sz && (sz.x === 0 || sz.y === 0)) { _pending = list; return; }
+      _pending = null;
 
       // clear old markers
       for (var i = 0; i < _markers.length; i++) { _map.removeLayer(_markers[i]); }
@@ -214,7 +229,10 @@
 
     streetView: function (building) { openStreetView(building); },
 
-    resize: function () { if (_map && _map.invalidateSize) _map.invalidateSize(); }
+    resize: function () {
+      if (_map && _map.invalidateSize) _map.invalidateSize();
+      if (_pending) { Map.render(_pending); }
+    }
   };
 
   function fireSelect(b) { if (typeof _selectCb === "function") _selectCb(b); }

@@ -6,71 +6,44 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Quay 1 Commercial — Property Platform</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="css/tokens.css?v=5">
-<link rel="stylesheet" href="css/app.css?v=5">
-<link rel="stylesheet" href="css/auth.css?v=5">
+<link rel="stylesheet" href="css/tokens.css?v=9">
+<link rel="stylesheet" href="css/app.css?v=9">
+<link rel="stylesheet" href="css/auth.css?v=9">
 </head>
 <body>
 
-<!-- ============ LOGIN GATE ============ -->
+<!-- ============ LOGIN GATE (split-screen) ============ -->
 <div id="login-screen">
-  <div class="login-brand">
-    <span class="division">Commercial</span>
-    <span class="brand-divider"></span>
-    <img class="logo" src="assets/quay1-logo-crop.png" alt="Quay 1 International Realty">
+  <div class="login-hero">
+    <div class="login-hero-top">
+      <img class="hero-logo" src="assets/quay1-logo-crop.png" alt="Quay 1 International Realty">
+      <div class="hero-kick">Commercial Division</div>
+      <h1 class="hero-title">Every building, owner and lease on the book. In one place.</h1>
+      <p class="hero-sub">The Quay 1 commercial platform for brokers and principals across the Cape Town northern suburbs.</p>
+    </div>
+    <div class="hero-foot">Quay 1 International Realty &nbsp;&middot;&nbsp; Restricted workspace</div>
   </div>
-
-  <div class="login-card">
-    <img src="assets/quay1-logo-crop.png" alt="Quay 1 International Realty" style="width:210px;max-width:100%;border-radius:8px;margin-bottom:22px;">
-    <h1>Commercial Property Platform</h1>
-    <div class="sub">Sign in with your Quay 1 Google account</div>
-
-    <button class="gsi" id="btn-google">
-      <svg class="g" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-      <span>Sign in with Google</span>
-    </button>
-
-    <div class="login-sep">RESTRICTED ACCESS</div>
-    <div class="login-domain">
-      <span class="lock">&#128274;</span>
-      <span>Only <b>@quay1.co.za</b> Google Workspace accounts are permitted. Personal Gmail and other domains are blocked.</span>
-    </div>
-    <div class="login-err" id="login-err"></div>
-    <div class="login-foot">Quay 1 International Realty &middot; Commercial Division</div>
-  </div>
-</div>
-
-<!-- ============ MOCK GOOGLE ACCOUNT CHOOSER (overlay) ============ -->
-<div class="gchooser" id="gchooser">
-  <div class="gchooser-card">
-    <div class="gchooser-head">
-      <div class="glogo"><b class="b">G</b><b class="r">o</b><b class="y">o</b><b class="b">g</b><b class="g">l</b><b class="r">e</b></div>
-      <h3>Choose an account</h3>
-      <div class="app">to continue to <b>Quay 1 Commercial</b></div>
-    </div>
-    <div id="gacct-list">
-      <!-- sample workspace accounts -->
-      <div class="gacct" data-email="commercial@quay1.co.za" data-name="Commercial Desk" data-color="#3d5ba6">
-        <div class="av" style="background:#3d5ba6">C</div>
-        <div class="info"><b>Commercial Desk</b><span>commercial@quay1.co.za</span></div>
+  <div class="login-panel">
+    <div class="login-panel-inner">
+      <h2>Sign in</h2>
+      <div class="login-sub">Choose your Quay 1 Google Workspace account.</div>
+      <div class="acct-list">
+        <div class="gacct" data-email="matt@quay1.co.za" data-name="Matt" data-color="#d20a03">
+          <div class="av" style="background:#d20a03">M</div>
+          <div class="info"><b>Matt</b><span>matt@quay1.co.za</span></div>
+          <span class="continue">Continue</span>
+        </div>
+        <div class="gacct" data-email="commercial@quay1.co.za" data-name="Commercial Desk" data-color="#3d5ba6">
+          <div class="av" style="background:#3d5ba6">C</div>
+          <div class="info"><b>Commercial Desk</b><span>commercial@quay1.co.za</span></div>
+          <span class="continue">Continue</span>
+        </div>
       </div>
-      <div class="gacct" data-email="matt@quay1.co.za" data-name="Matt" data-color="#d20a03">
-        <div class="av" style="background:#d20a03">M</div>
-        <div class="info"><b>Matt</b><span>matt@quay1.co.za</span></div>
+      <div class="login-domain">
+        <span class="lock-dot"></span>
+        <span>Only <b>@quay1.co.za</b> accounts are permitted. Personal Gmail and other domains are blocked.</span>
       </div>
-      <div class="gacct use" id="gacct-use">
-        <div class="av">+</div>
-        <div class="info"><b>Use another account</b></div>
-      </div>
-    </div>
-    <div class="guse-form" id="guse-form">
-      <div class="ferr" id="guse-ferr"></div>
-      <input type="email" id="guse-email" placeholder="you@quay1.co.za" autocomplete="off">
-    </div>
-    <div class="gchooser-domainnote">To continue, Google will share your name, email address and profile picture with Quay 1 Commercial.</div>
-    <div class="gchooser-foot">
-      <button class="gbtn" id="gchooser-cancel">Cancel</button>
-      <button class="gbtn primary" id="guse-next" style="display:none;">Next</button>
+      <div class="login-err" id="login-err"></div>
     </div>
   </div>
 </div>
@@ -104,23 +77,25 @@
     <!-- TODAY VIEW (home) -->
     <section class="view active" id="view-today"></section>
 
-    <!-- MAP VIEW -->
+    <!-- MAP & STOCK VIEW -->
     <section class="view" id="view-map">
-      <div class="map-left">
-        <div id="filter-bar"><!-- Q1.Filters.init() builds controls here --></div>
-        <div id="map"></div>
-        <div class="map-legend">
-          <b>Status</b>
-          <div><span class="q-dot available"></span>Available</div>
-          <div><span class="q-dot let"></span>Let / occupied</div>
-          <div><span class="q-dot for_sale"></span>For sale</div>
+      <aside class="stock-sidebar">
+        <div class="stock-tabs">
+          <button class="stock-tab active" data-tab="brief">Brief</button>
+          <button class="stock-tab" data-tab="owners">Owners</button>
+          <button class="stock-tab" data-tab="stock">Stock</button>
         </div>
-      </div>
-      <aside class="map-right">
-        <div id="owner-search"><!-- Q1.Filters owner search --></div>
-        <div id="enquiry-panel"><!-- Q1.Filters requirement matcher --></div>
-        <div id="detail-panel"><!-- Q1.Detail.render --></div>
+        <div class="stock-body">
+          <div class="stock-pane active" id="tab-brief"><!-- filters + ranked fit list --></div>
+          <div class="stock-pane" id="tab-owners"><!-- owner search + list --></div>
+          <div class="stock-pane" id="tab-stock"><!-- all units --></div>
+          <div class="stock-detail" id="detail-panel"><!-- Q1.Detail.render (overlays when a pin is selected) --></div>
+        </div>
       </aside>
+      <div class="map-main">
+        <div class="map-chips" id="map-chips"><!-- status chips + satellite toggle --></div>
+        <div id="map"></div>
+      </div>
     </section>
 
     <!-- PIPELINE VIEW -->
@@ -134,14 +109,14 @@
 
 <!-- ============ SCRIPTS (load order matters) ============ -->
 <script src="vendor/leaflet.js"></script>
-<script src="js/data.js?v=5"></script>
-<script src="js/map.js?v=5"></script>
-<script src="js/filters.js?v=5"></script>
-<script src="js/extras.js?v=5"></script>
-<script src="js/today.js?v=5"></script>
-<script src="js/theme.js?v=5"></script>
+<script src="js/data.js?v=9"></script>
+<script src="js/map.js?v=9"></script>
+<script src="js/filters.js?v=9"></script>
+<script src="js/extras.js?v=9"></script>
+<script src="js/today.js?v=9"></script>
+<script src="js/theme.js?v=9"></script>
 <!-- app.js defines Q1.onAuthed and must load BEFORE auth.js, whose session-restore calls it on page load -->
-<script src="js/app.js?v=5"></script>
-<script src="js/auth.js?v=5"></script>
+<script src="js/app.js?v=9"></script>
+<script src="js/auth.js?v=9"></script>
 </body>
 </html>

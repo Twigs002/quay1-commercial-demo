@@ -163,8 +163,8 @@
       '.q1x-cbar .cr{width:100%;max-width:46px;border-radius:5px 5px 0 0;background:var(--royal);transition:height .4s;}',
       '.q1x-cbar .cr.hit{background:var(--yellow);}',
       '.q1x-cbar .cm{font-size:11px;color:var(--text-muted);margin-top:7px;font-weight:600;}',
-      '.q1x-target{position:absolute;left:0;right:0;border-top:1px dashed var(--text-muted);opacity:.75;}',
-      '.q1x-target .tl{position:absolute;right:0;top:-16px;font-size:9.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--text-muted);font-weight:700;background:var(--surface);padding:0 4px;}',
+      '.q1x-target{position:absolute;left:0;right:0;border-top:1px dashed var(--red);opacity:.8;}',
+      '.q1x-target .tl{position:absolute;left:0;top:-15px;font-size:9.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--red);font-weight:700;background:var(--surface);padding:0 5px 0 0;}',
       // leaderboard rows
       '.q1x-lead{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid var(--border);}',
       '.q1x-lead:last-child{border-bottom:0;}',

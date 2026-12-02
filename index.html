@@ -6,17 +6,18 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Quay 1 Commercial — Property Platform</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/tokens.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/auth.css?v=5">
 </head>
 <body>
 
 <!-- ============ LOGIN GATE ============ -->
 <div id="login-screen">
   <div class="login-brand">
-    <div class="mark">Q1</div>
-    <div class="name">Quay 1<small>International Realty</small></div>
+    <span class="division">Commercial</span>
+    <span class="brand-divider"></span>
+    <img class="logo" src="assets/quay1-logo-crop.png" alt="Quay 1 International Realty">
   </div>
 
   <div class="login-card">
@@ -133,14 +134,14 @@
 
 <!-- ============ SCRIPTS (load order matters) ============ -->
 <script src="vendor/leaflet.js"></script>
-<script src="js/data.js"></script>
-<script src="js/map.js"></script>
-<script src="js/filters.js"></script>
-<script src="js/extras.js"></script>
-<script src="js/today.js"></script>
-<script src="js/theme.js"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/map.js?v=5"></script>
+<script src="js/filters.js?v=5"></script>
+<script src="js/extras.js?v=5"></script>
+<script src="js/today.js?v=5"></script>
+<script src="js/theme.js?v=5"></script>
 <!-- app.js defines Q1.onAuthed and must load BEFORE auth.js, whose session-restore calls it on page load -->
-<script src="js/app.js"></script>
-<script src="js/auth.js"></script>
+<script src="js/app.js?v=5"></script>
+<script src="js/auth.js?v=5"></script>
 </body>
 </html>

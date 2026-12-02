@@ -147,7 +147,7 @@
   function injectStyles() {
     if (document.getElementById('q1td-styles')) return;
     var css = '' +
-      '.q1td{max-width:1180px;}' +
+      '.q1td{max-width:1500px;margin:0 auto;}' +
       // header
       '.q1td-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:24px;}' +
       '.q1td-head .lead{min-width:0;}' +

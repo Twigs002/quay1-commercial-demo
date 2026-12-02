@@ -4,13 +4,13 @@
    linear-gradient(165deg,#3d5ba6 0%,#2c4788 45%,#1a2746 100%);
    display:flex;align-items:center;justify-content:center;padding:20px;}
 #login-screen.hide{display:none;}
-.login-brand{position:absolute;top:30px;left:34px;display:flex;align-items:center;gap:12px;color:#fff;}
-.login-brand .mark{width:40px;height:40px;border:2px solid var(--gold);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--serif);color:var(--gold);font-weight:700;font-size:18px;}
-.login-brand .name{font-family:var(--serif);font-size:18px;}
-.login-brand .name small{display:block;font-family:var(--font);font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:#9fb1c6;margin-top:2px;}
+.login-brand{position:absolute;top:30px;left:34px;display:flex;align-items:center;gap:13px;color:#fff;}
+.login-brand .division{font-size:14px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#fff;}
+.login-brand .brand-divider{width:1px;height:24px;background:rgba(255,255,255,.32);}
+.login-brand .logo{height:30px;width:auto;display:block;}
 
 .login-card{background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);width:400px;max-width:100%;padding:40px 36px 30px;text-align:center;}
-.login-card h1{font-size:22px;margin-bottom:6px;}
+.login-card h1{font-size:23px;margin-bottom:6px;text-transform:uppercase;font-weight:800;letter-spacing:-.01em;line-height:1.12;}
 .login-card .sub{color:var(--muted);font-size:13px;margin-bottom:26px;}
 .gsi{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:1px solid #dadce0;border-radius:8px;background:#fff;padding:12px;font-size:14px;color:#3c4043;font-weight:600;transition:box-shadow .15s,background .15s;}
 .gsi:hover{box-shadow:0 1px 3px rgba(60,64,67,.25);background:#f8faff;}

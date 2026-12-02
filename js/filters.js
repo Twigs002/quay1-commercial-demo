@@ -66,28 +66,51 @@
   function injectStyles() {
     if (document.getElementById("q1fl-styles")) return;
     var css = "" +
-      "#filter-bar .q1fl-count{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;}" +
-      "#filter-bar .q1fl-count b{color:var(--navy);}" +
-      ".q1fl-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;margin-bottom:5px;display:block;}" +
+      "#filter-bar .q1fl-count{margin-left:auto;font-size:11.5px;color:var(--text-muted);font-weight:600;white-space:nowrap;}" +
+      "#filter-bar .q1fl-count b{color:var(--text);}" +
+      /* status chip row (full-width, top of the bar) */
+      ".q1fl-chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex-basis:100%;width:100%;}" +
+      ".q1fl-chiprow .q1fl-chiplead{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);font-weight:700;margin-right:2px;}" +
+      ".q1fl-schip{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);transition:background .12s,color .12s,border-color .12s,box-shadow .12s;}" +
+      ".q1fl-schip .ct{font-weight:700;font-variant-numeric:tabular-nums;opacity:.9;}" +
+      ".q1fl-schip:hover{box-shadow:var(--shadow);}" +
+      ".q1fl-schip[data-status=\"available\"]{border-color:var(--green);color:var(--green);}" +
+      ".q1fl-schip[data-status=\"let\"]{border-color:var(--red);color:var(--red);}" +
+      ".q1fl-schip[data-status=\"for_sale\"]{border-color:var(--yellow-deep);color:var(--yellow-deep);}" +
+      ".q1fl-schip.on[data-status=\"available\"]{background:var(--green);color:#fff;border-color:var(--green);}" +
+      ".q1fl-schip.on[data-status=\"let\"]{background:var(--red);color:#fff;border-color:var(--red);}" +
+      ".q1fl-schip.on[data-status=\"for_sale\"]{background:var(--yellow);color:var(--navy);border-color:var(--yellow);}" +
+      /* make the built-in controls theme-aware (app.css hard-codes #fff) */
+      "#filter-bar .ctl select,#filter-bar .ctl input{background:var(--surface);color:var(--text);border-color:var(--border);}" +
+      ".q1fl-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);font-weight:600;margin-bottom:5px;display:block;}" +
       ".q1fl-ochips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}" +
-      ".q1fl-ochip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%;}" +
+      ".q1fl-ochip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);}" +
       ".q1fl-ochip:hover{border-color:var(--royal);color:var(--royal);}" +
       ".q1fl-ochip .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
-      ".q1fl-ochip .c{color:var(--muted);font-size:10px;white-space:nowrap;}" +
+      ".q1fl-ochip .c{color:var(--text-muted);font-size:10px;white-space:nowrap;}" +
       ".q1fl-enq{padding:12px 14px;}" +
-      ".q1fl-enq .q1fl-title{font-family:var(--serif);color:var(--navy);font-size:14px;font-weight:600;margin-bottom:9px;}" +
+      ".q1fl-enq .q1fl-title{font-family:var(--serif);color:var(--text);font-size:14px;font-weight:600;margin-bottom:9px;}" +
       ".q1fl-enq .q1fl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px;}" +
-      ".q1fl-enq .ctl input,.q1fl-enq .ctl select{width:100%;}" +
+      ".q1fl-enq .ctl input,.q1fl-enq .ctl select{width:100%;background:var(--surface);color:var(--text);border-color:var(--border);}" +
       ".q1fl-enq .q-btn{width:100%;}" +
       ".q1fl-results{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;}" +
-      ".q1fl-row{border:1px solid var(--line);border-radius:7px;padding:8px 10px;cursor:pointer;background:#fff;transition:border-color .12s,box-shadow .12s;}" +
+      ".q1fl-row{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:7px;padding:8px 10px;cursor:pointer;background:var(--surface);transition:border-color .12s,box-shadow .12s;}" +
       ".q1fl-row:hover{border-color:var(--royal);box-shadow:var(--shadow);}" +
-      ".q1fl-row .top{display:flex;align-items:center;justify-content:space-between;gap:8px;}" +
-      ".q1fl-row .bn{font-weight:600;color:var(--navy);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
-      ".q1fl-row .sub{color:var(--muted);font-size:11px;margin-top:2px;}" +
-      ".q1fl-row .specs{font-size:11.5px;color:var(--ink2);margin-top:4px;}" +
-      ".q1fl-row .specs b{color:var(--navy);font-weight:600;}" +
-      ".q1fl-empty{color:var(--muted);font-size:12px;text-align:center;padding:16px 8px;}";
+      ".q1fl-row .main{flex:1 1 auto;min-width:0;}" +
+      ".q1fl-row .top{display:flex;align-items:center;gap:8px;}" +
+      ".q1fl-row .bn{font-weight:600;color:var(--text);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
+      ".q1fl-row .sub{color:var(--text-muted);font-size:11px;margin-top:2px;}" +
+      ".q1fl-row .specs{font-size:11.5px;color:var(--text-muted);margin-top:4px;}" +
+      ".q1fl-row .specs b{color:var(--text);font-weight:600;}" +
+      /* fit % badge (big, right-aligned) */
+      ".q1fl-fit{flex:0 0 auto;text-align:right;font-family:var(--serif);font-weight:700;font-size:21px;line-height:1;color:var(--royal);}" +
+      ".q1fl-fit small{display:block;font-family:var(--font);font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);margin-top:3px;}" +
+      ".q1fl-fit.high{color:var(--green);}" +
+      ".q1fl-fit.mid{color:var(--royal);}" +
+      ".q1fl-fit.low{color:var(--text-muted);}" +
+      ".q1fl-empty{color:var(--text-muted);font-size:12px;text-align:center;padding:16px 8px;}" +
+      /* narrow screens: let the bar wrap gracefully */
+      "@media (max-width:900px){#filter-bar{gap:8px;}#filter-bar .ctl input{width:72px;}.q1fl-chiprow{gap:6px;}.q1fl-enq .q1fl-grid{grid-template-columns:1fr;}#filter-bar .q1fl-count{margin-left:0;flex-basis:100%;}}";
     var s = el("style");
     s.id = "q1fl-styles";
     s.textContent = css;
@@ -102,16 +125,14 @@
     if (!bar) return;
     bar.innerHTML = "";
 
+    // Status filter chips (multi-select, live counts) — full-width top row
+    var chiprow = buildStatusChips();
+
     // Suburb
     els.suburb = document.createElement("select");
     els.suburb.appendChild(option("", "All suburbs"));
     uniqueSorted(buildings().map(function (b) { return b.suburb; }))
       .forEach(function (s) { els.suburb.appendChild(option(s, s)); });
-
-    // Status
-    els.status = document.createElement("select");
-    [["", "All statuses"], ["available", "Available"], ["let", "Let"], ["for_sale", "For sale"]]
-      .forEach(function (p) { els.status.appendChild(option(p[0], p[1])); });
 
     // Unit size min / max
     els.sizeMin = numInput("min");
@@ -134,8 +155,8 @@
     // Live count
     els.count = el("div", "q1fl-count");
 
+    bar.appendChild(chiprow);
     bar.appendChild(ctl("Suburb", els.suburb));
-    bar.appendChild(ctl("Status", els.status));
     bar.appendChild(ctl("Size min m²", els.sizeMin));
     bar.appendChild(ctl("Size max m²", els.sizeMax));
     bar.appendChild(ctl("Min amps", els.amps));
@@ -143,15 +164,54 @@
     bar.appendChild(reset);
     bar.appendChild(els.count);
 
-    ["suburb", "status", "sizeMin", "sizeMax", "amps", "zoning"].forEach(function (k) {
+    ["suburb", "sizeMin", "sizeMax", "amps", "zoning"].forEach(function (k) {
       var ev = (els[k].tagName === "SELECT") ? "change" : "input";
       els[k].addEventListener(ev, recompute);
     });
   }
 
+  // Build the status chip row: "Available n · Let n · For sale n".
+  // Multi-select toggle; active statuses live in els.activeStatus.
+  function buildStatusChips() {
+    if (!els.activeStatus) els.activeStatus = {};
+    var row = el("div", "q1fl-chiprow");
+    row.appendChild(el("span", "q1fl-chiplead", "Status"));
+
+    // live counts over ALL buildings, by building status
+    var counts = {};
+    buildings().forEach(function (b) {
+      var s = String(b.status || "");
+      counts[s] = (counts[s] || 0) + 1;
+    });
+
+    els.statusChips = {};
+    [["available", "Available"], ["let", "Let"], ["for_sale", "For sale"]]
+      .forEach(function (p) {
+        var key = p[0];
+        var chip = el("div", "q1fl-schip");
+        chip.setAttribute("data-status", key);
+        if (els.activeStatus[key]) chip.className += " on";
+        chip.appendChild(el("span", "lb", p[1]));
+        chip.appendChild(el("span", "ct", String(counts[key] || 0)));
+        chip.addEventListener("click", function () {
+          if (els.activeStatus[key]) delete els.activeStatus[key];
+          else els.activeStatus[key] = 1;
+          chip.classList.toggle("on", !!els.activeStatus[key]);
+          recompute();
+        });
+        els.statusChips[key] = chip;
+        row.appendChild(chip);
+      });
+    return row;
+  }
+
   function resetAll() {
-    ["suburb", "status", "zoning"].forEach(function (k) { if (els[k]) els[k].value = ""; });
+    ["suburb", "zoning"].forEach(function (k) { if (els[k]) els[k].value = ""; });
     ["sizeMin", "sizeMax", "amps"].forEach(function (k) { if (els[k]) els[k].value = ""; });
+    els.activeStatus = {};
+    if (els.statusChips) {
+      Object.keys(els.statusChips).forEach(function (k) { els.statusChips[k].classList.remove("on"); });
+    }
     if (els.ownerSearch) els.ownerSearch.value = "";
     recompute();
   }
@@ -160,12 +220,14 @@
   // (when size/amps constraints are set) at least one unit satisfies them.
   function passesFilterBar(b) {
     var suburb = els.suburb ? els.suburb.value : "";
-    var status = els.status ? els.status.value : "";
     var zoning = els.zoning ? els.zoning.value : "";
     var sMin = numVal(els.sizeMin), sMax = numVal(els.sizeMax), aMin = numVal(els.amps);
 
+    var active = els.activeStatus || {};
+    var activeKeys = Object.keys(active);
+
     if (suburb && String(b.suburb) !== suburb) return false;
-    if (status && String(b.status) !== status) return false;
+    if (activeKeys.length && !active[String(b.status)]) return false;
     if (zoning && String(b.zoning) !== zoning) return false;
 
     if (sMin == null && sMax == null && aMin == null) return true;
@@ -275,6 +337,42 @@
     host.appendChild(wrap);
   }
 
+  // Fit % = 100 − penalty. Penalty grows with distance of unit size from the
+  // requested range/midpoint and with an amps shortfall. Clamped 0–100.
+  function fitScore(u, req) {
+    var sz = Number(u.sizeSqm); if (isNaN(sz)) sz = 0;
+    var amp = Number(u.amps); if (isNaN(amp)) amp = 0;
+    var sMin = req.sMin, sMax = req.sMax, mid = req.mid;
+    var penalty = 0;
+
+    if (sMin != null && sMax != null && sMax >= sMin) {
+      var half = (sMax - sMin) / 2 || 1;
+      if (sz >= sMin && sz <= sMax) {
+        // inside the range — small penalty for drifting off the midpoint
+        penalty += Math.min(15, (Math.abs(sz - mid) / half) * 15);
+      } else {
+        // outside the range — larger penalty that grows with the overshoot
+        var over = (sz < sMin) ? (sMin - sz) : (sz - sMax);
+        penalty += 25 + Math.min(45, (over / half) * 30);
+      }
+    } else if (sMin != null || sMax != null) {
+      var ref = mid || 1;
+      penalty += Math.min(30, (Math.abs(sz - ref) / ref) * 25);
+      if (sMin != null && sz < sMin) penalty += 15;
+      if (sMax != null && sz > sMax) penalty += 15;
+    }
+
+    if (req.aMin != null && amp < req.aMin) {
+      var short = (req.aMin - amp) / req.aMin;   // fraction short
+      penalty += 10 + Math.min(25, short * 30);
+    }
+
+    var score = Math.round(100 - penalty);
+    if (score < 0) score = 0;
+    if (score > 100) score = 100;
+    return score;
+  }
+
   function runEnquiry() {
     if (!els.enqResults) return;
     var sMin = numVal(els.enqSizeMin), sMax = numVal(els.enqSizeMax);
@@ -288,20 +386,22 @@
     else if (sMax != null) mid = sMax;
     else mid = 0;
 
+    var req = { sMin: sMin, sMax: sMax, aMin: aMin, mid: mid };
+
+    // suburb + availability are hard constraints; size/amps drive the fit score
     var matches = [];
     buildings().forEach(function (b) {
       if (suburb && String(b.suburb) !== suburb) return;
       units(b).forEach(function (u) {
         if (u.status !== "available" && u.status !== "for_sale") return;
-        var sz = Number(u.sizeSqm), amp = Number(u.amps);
-        if (sMin != null && !(sz >= sMin)) return;
-        if (sMax != null && !(sz <= sMax)) return;
-        if (aMin != null && !(amp >= aMin)) return;
-        matches.push({ b: b, u: u, score: Math.abs((isNaN(sz) ? 0 : sz) - mid) });
+        var fit = fitScore(u, req);
+        var sz = Number(u.sizeSqm);
+        matches.push({ b: b, u: u, fit: fit, dist: Math.abs((isNaN(sz) ? 0 : sz) - mid) });
       });
     });
 
-    matches.sort(function (x, y) { return x.score - y.score; });
+    // best fit first; tie-break on closeness to the requested midpoint
+    matches.sort(function (x, y) { return (y.fit - x.fit) || (x.dist - y.dist); });
     renderEnquiryResults(matches);
   }
 
@@ -315,14 +415,16 @@
       var u = m.u, b = m.b;
       var row = el("div", "q1fl-row");
 
+      var main = el("div", "main");
+
       var top = el("div", "top");
       top.appendChild(el("div", "bn", b.name || b.address || "Property"));
       var pill = el("span", "q-pill " + (u.status || ""));
       pill.textContent = (u.status || "").replace("_", " ");
       top.appendChild(pill);
-      row.appendChild(top);
+      main.appendChild(top);
 
-      row.appendChild(el("div", "sub", (b.suburb || "") + (u.unitNo ? " · Unit " + u.unitNo : "")));
+      main.appendChild(el("div", "sub", (b.suburb || "") + (u.unitNo ? " · Unit " + u.unitNo : "")));
 
       var price = (u.grossRentalPerSqm != null)
         ? money(u.grossRentalPerSqm) + "/m²"
@@ -331,7 +433,15 @@
       specs.innerHTML = "<b>" + (u.sizeSqm != null ? Number(u.sizeSqm).toLocaleString("en-ZA") : "—") +
         " m²</b> · " + (u.amps != null ? u.amps + " amps" : "— amps") +
         " · " + price;
-      row.appendChild(specs);
+      main.appendChild(specs);
+      row.appendChild(main);
+
+      // big, right-aligned fit %
+      var tier = (m.fit >= 85) ? "high" : (m.fit >= 60 ? "mid" : "low");
+      var fit = el("div", "q1fl-fit " + tier);
+      fit.appendChild(document.createTextNode(m.fit + "%"));
+      fit.appendChild(el("small", null, "fit"));
+      row.appendChild(fit);
 
       row.addEventListener("click", function () {
         if (Q1.Map && Q1.Map.focus) Q1.Map.focus(b.id);

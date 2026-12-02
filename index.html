@@ -81,12 +81,14 @@
       <img class="logo" src="assets/quay1-logo-crop.png" alt="Quay 1">
     </div>
     <nav class="nav">
-      <button data-view="map" class="active">Map</button>
+      <button data-view="today" class="active">Today</button>
+      <button data-view="map">Map &amp; stock</button>
       <button data-view="pipeline">Pipeline</button>
-      <button data-view="tasks">Tasks</button>
+      <button data-view="tasks">Tasks <span class="nav-badge" id="tasks-badge"></span></button>
       <button data-view="reports">Reports</button>
     </nav>
     <div class="spacer"></div>
+    <button class="theme-btn" id="btn-theme" title="Toggle dark mode">Dark mode</button>
     <a class="tools-link" href="tools/video-brander/index.html" target="_blank" title="Property24 video brander">&#127916; Video Brander</a>
     <div class="userchip">
       <div class="av" id="user-av">C</div>
@@ -96,8 +98,11 @@
   </header>
 
   <div class="views">
+    <!-- TODAY VIEW (home) -->
+    <section class="view active" id="view-today"></section>
+
     <!-- MAP VIEW -->
-    <section class="view active" id="view-map">
+    <section class="view" id="view-map">
       <div class="map-left">
         <div id="filter-bar"><!-- Q1.Filters.init() builds controls here --></div>
         <div id="map"></div>
@@ -130,6 +135,8 @@
 <script src="js/map.js"></script>
 <script src="js/filters.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/today.js"></script>
+<script src="js/theme.js"></script>
 <!-- app.js defines Q1.onAuthed and must load BEFORE auth.js, whose session-restore calls it on page load -->
 <script src="js/app.js"></script>
 <script src="js/auth.js"></script>

@@ -14,15 +14,29 @@
   --gold:var(--yellow); --gold-soft:var(--yellow-soft); --gold-deep:var(--yellow-deep);
   --ink:#172033; --ink2:#3a4350; --muted:#6b7589;
   --line:#d8e0ec; --line2:#e5eaf2; --bg:#f6f7fb; --white:#fff;
+  /* themeable surfaces (light defaults) — modules MUST use these so dark mode works */
+  --surface:#ffffff; --surface-2:#f6f7fb; --surface-3:#eef1f7;
+  --text:#172033; --text-muted:#6b7589; --border:#d8e0ec;
+  --app-bg:#f1f4f9; --topbar:#3d5ba6; --topbar-text:#ffffff;
   --radius:10px; --radius-sm:7px;
   --shadow:0 1px 3px rgba(26,39,70,.08),0 6px 24px rgba(26,39,70,.07);
   --shadow-lg:0 12px 44px rgba(19,32,63,.22);
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --serif:Georgia,"Times New Roman",serif;
 }
+/* dark theme — toggled by data-theme="dark" on <html> */
+:root[data-theme="dark"]{
+  --surface:#18233b; --surface-2:#131c30; --surface-3:#1f2c48;
+  --text:#e9eef6; --text-muted:#93a1bd; --border:#2b3858;
+  --app-bg:#0e1626; --topbar:#17233f; --topbar-text:#eaf0f8;
+  --line:#2b3858; --line2:#223050; --bg:#131c30; --white:#18233b;
+  --ink:#e9eef6; --ink2:#c2cde0; --muted:#93a1bd;
+  --royal-soft:#223763; --yellow-soft:#3a3410; --red-soft:#3a1d1b; --green-soft:#17331f;
+}
 *{box-sizing:border-box;}
 html,body{margin:0;height:100%;}
-body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+body{font-family:var(--font);color:var(--text);background:var(--app-bg);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.display{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;}
 h1,h2,h3,h4{font-family:var(--serif);color:var(--navy);margin:0;font-weight:600;}
 a{color:var(--royal);text-decoration:none;}
 button{font-family:var(--font);cursor:pointer;}

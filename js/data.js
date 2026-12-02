@@ -1,6 +1,4 @@
-/* Quay 1 Commercial — seed data (PUBLIC DEMO build).
-   Personal contact numbers/emails masked for privacy (POPIA). Real contacts live behind auth in production.
-   Building addresses, erf data and owner/director names are public property-record information. */
+/* Quay 1 Commercial — seed data (PUBLIC DEMO build). Personal contacts masked (POPIA). */
 window.Q1 = window.Q1 || {};
 window.Q1.data = {
   "buildings": [
@@ -1103,5 +1101,47 @@ window.Q1.data = {
       "date": "2026-11-15",
       "stage": "viewing"
     }
-  ]
+  ],
+  "meta": {
+    "today": "2026-12-02",
+    "monthlyTarget": 30000000,
+    "monthlyClosed": [
+      {
+        "m": "Jun",
+        "v": 24600000
+      },
+      {
+        "m": "Jul",
+        "v": 27100000
+      },
+      {
+        "m": "Aug",
+        "v": 31400000
+      },
+      {
+        "m": "Sep",
+        "v": 26800000
+      },
+      {
+        "m": "Oct",
+        "v": 29900000
+      },
+      {
+        "m": "Nov",
+        "v": 32200000
+      }
+    ],
+    "brokerTargets": {
+      "Matt": 7500000,
+      "Dino": 7500000,
+      "Gavin": 7500000,
+      "Jesse": 7500000
+    },
+    "stageWeights": {
+      "lead": 0.1,
+      "viewing": 0.3,
+      "offer": 0.6,
+      "signed": 1
+    }
+  }
 };

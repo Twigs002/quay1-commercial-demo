@@ -355,6 +355,25 @@
         '<div class="q1mv-ph-sub">' + esc([b.suburb, b.city].filter(Boolean).join(", ")) + "</div>" +
         "</div>";
 
+      /* photos section + add-photos */
+      var photos = b.photos || [];
+      html +=
+        '<div class="q1mv-sec">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:' + (photos.length ? "10" : "6") + 'px;">' +
+        "<h5 style=\"margin:0;\">Photos" + (photos.length ? " (" + photos.length + ")" : "") + "</h5>" +
+        '<button type="button" class="q-btn ghost" id="q1mv-add-photos" style="padding:5px 12px;font-size:12px;">+ Add photos</button>' +
+        "</div>";
+      if (photos.length) {
+        html += '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">';
+        for (var pi = 0; pi < photos.length; pi++) {
+          html += '<img src="' + esc(photos[pi].url) + '" alt="" style="width:100%;height:62px;object-fit:cover;border-radius:6px;border:1px solid var(--border);">';
+        }
+        html += "</div>";
+      } else {
+        html += '<div class="muted" style="font-size:12px;">No photos yet — add photos to include them on the brochure.</div>';
+      }
+      html += "</div>";
+
       /* address + status */
       html +=
         '<div class="q1mv-sec">' +
@@ -455,10 +474,11 @@
       }
       html += "</div>";
 
-      /* street view button */
+      /* street view + brochure buttons */
       html +=
-        '<div class="q1mv-sec">' +
-        '<button type="button" class="q1mv-svbtn" id="q1mv-detail-sv">📍 Street View — walk the road</button>' +
+        '<div class="q1mv-sec" style="display:flex;gap:8px;">' +
+        '<button type="button" class="q1mv-svbtn" id="q1mv-detail-sv" style="flex:1;">📍 Street View</button>' +
+        '<button type="button" class="q1mv-svbtn" id="q1mv-detail-broch" style="flex:1;background:var(--royal);color:#fff;box-shadow:none;">🖨 Brochure</button>' +
         "</div>";
 
       /* notes trail + add note */
@@ -489,6 +509,16 @@
       /* wire street view button */
       var svBtn = containerEl.querySelector("#q1mv-detail-sv");
       if (svBtn) svBtn.onclick = function () { openStreetView(b); };
+
+      /* wire add-photos + brochure */
+      var addPhotosBtn = containerEl.querySelector("#q1mv-add-photos");
+      if (addPhotosBtn) addPhotosBtn.onclick = function () {
+        if (Q1.Photos && Q1.Photos.add) Q1.Photos.add(b, function () { Detail.render(b, containerEl); });
+      };
+      var brochBtn = containerEl.querySelector("#q1mv-detail-broch");
+      if (brochBtn) brochBtn.onclick = function () {
+        if (Q1.Brochure && Q1.Brochure.open) Q1.Brochure.open(b);
+      };
 
       /* wire add-note: unshift + re-render */
       var addBtn = containerEl.querySelector("#q1mv-note-add");

@@ -92,10 +92,12 @@
       photosHtml += "</div>";
     }
     return '' +
-      '<div class="br-head">' +
-        '<img class="br-logo" src="' + LOGO + '" alt="Quay 1">' +
-        '<div class="br-head-r"><div class="br-div">COMMERCIAL</div><div class="br-ref">' + esc(b.erfNo ? "Erf " + b.erfNo : "") + "</div></div>" +
+      '<div class="br-band">' +
+        '<img class="br-logo" src="' + LOGO + '" alt="Quay 1 International Realty">' +
+        '<div class="br-band-r"><div class="br-div">COMMERCIAL DIVISION</div><div class="br-ref">' + esc(b.erfNo ? "ERF " + b.erfNo : "") + "</div></div>" +
       "</div>" +
+      '<div class="br-flags"><i></i><i></i><i></i><i></i><i></i></div>' +
+      '<div class="br-body">' +
       '<div class="br-hero">' +
         '<div class="br-status br-' + esc(b.status || "") + '">' + esc(statusLabel(b.status)) + "</div>" +
         "<h1>" + esc(b.name || "Property") + "</h1>" +
@@ -113,41 +115,57 @@
       '<div class="br-foot">' +
         '<div><b>Marketed by ' + esc(agent) + "</b><br>Quay 1 International Realty &middot; Commercial Division</div>" +
         "<div class=\"br-foot-r\">commercial@quay1.co.za<br>" + (owner ? "Ref: " + esc(owner.companyName || "") : "") + "</div>" +
-      "</div>";
+      "</div>" +
+      "</div>"; // .br-body
   }
   function fact(k, v) { return '<div class="br-fact"><span>' + k + "</span><b>" + v + "</b></div>"; }
 
-  // CSS shared by preview + print window
+  // CSS shared by preview + print window — Quay 1 brand guidelines
+  // Blue #3D5BA6 · Yellow #FDC503 · Light Blue #98C5ED · Red #D20A03
+  // Titles UPPERCASE bold; rounded edges; signal-flag motif.
+  // (Gotham is licensed & can't be web-embedded — geometric fallback used.)
   function brochureCSS() {
     return "" +
       "*{box-sizing:border-box;margin:0;padding:0;}" +
-      ".br-page{width:210mm;min-height:297mm;background:#fff;color:#172033;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:16mm 15mm;}" +
-      ".br-head{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #fdc503;padding-bottom:12px;margin-bottom:22px;}" +
-      ".br-logo{height:42px;}" +
-      ".br-head-r{text-align:right;}" +
-      ".br-div{font-size:13px;font-weight:800;letter-spacing:2.5px;color:#3d5ba6;}" +
-      ".br-ref{font-size:11px;color:#6b7589;margin-top:2px;}" +
+      ".br-page{width:210mm;min-height:297mm;background:#fff;color:#1b2a4a;" +
+        "font-family:'Avenir Next','Century Gothic','Futura','Questrial',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:0 0 15mm;}" +
+      /* header band — Quay 1 Blue with white logo + flag strip */
+      ".br-band{background:#3D5BA6;padding:15mm 15mm 11mm;display:flex;align-items:center;justify-content:space-between;}" +
+      ".br-logo{height:46px;display:block;}" +
+      ".br-band-r{text-align:right;color:#fff;}" +
+      ".br-div{font-size:13px;font-weight:800;letter-spacing:3px;}" +
+      ".br-ref{font-size:11px;color:#cdddf5;margin-top:4px;letter-spacing:.5px;}" +
+      /* nautical signal-flag accent strip */
+      ".br-flags{display:flex;height:7px;}" +
+      ".br-flags i{flex:1;display:block;}" +
+      ".br-flags i:nth-child(1){background:#FDC503;}.br-flags i:nth-child(2){background:#fff;}" +
+      ".br-flags i:nth-child(3){background:#98C5ED;}.br-flags i:nth-child(4){background:#D20A03;}" +
+      ".br-flags i:nth-child(5){background:#3D5BA6;}" +
+      ".br-body{padding:22px 15mm 0;}" +
       ".br-hero{margin-bottom:18px;}" +
-      ".br-status{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:4px 11px;border-radius:20px;margin-bottom:10px;}" +
-      ".br-available{background:#e4f3ec;color:#2f8f63;}.br-let{background:#fbe6e5;color:#d20a03;}.br-for_sale{background:#fff3d1;color:#b98a02;}.br-owner_occupied{background:#e9edf7;color:#3d5ba6;}" +
-      ".br-hero h1{font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;color:#1a2746;line-height:1.1;}" +
-      ".br-addr{font-size:14px;color:#6b7589;margin-top:6px;}" +
-      ".br-photos{display:grid;gap:8px;margin-bottom:18px;}" +
+      ".br-status{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;padding:5px 13px;border-radius:20px;margin-bottom:11px;}" +
+      ".br-available{background:#3D5BA6;color:#fff;}.br-let{background:#D20A03;color:#fff;}" +
+      ".br-for_sale{background:#FDC503;color:#1b2a4a;}.br-owner_occupied{background:#98C5ED;color:#1b2a4a;}" +
+      ".br-hero h1{font-size:32px;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;color:#3D5BA6;line-height:1.08;}" +
+      ".br-addr{font-size:14px;color:#6b7589;margin-top:7px;}" +
+      ".br-photos{display:grid;gap:9px;margin-bottom:20px;}" +
       ".br-photos.br-n1{grid-template-columns:1fr;}.br-n1 .br-ph{height:300px;}" +
       ".br-photos.br-n2{grid-template-columns:1fr 1fr;}.br-n2 .br-ph{height:220px;}" +
       ".br-photos.br-n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;}.br-n3 .br-ph:first-child{grid-row:span 2;}.br-n3 .br-ph{height:135px;}.br-n3 .br-ph:first-child{height:auto;}" +
-      ".br-photos.br-n4{grid-template-columns:1fr 1fr;}.br-n4 .br-ph{height:150px;}" +
-      ".br-ph{background-size:cover;background-position:center;border-radius:8px;background-color:#e5eaf2;}" +
-      ".br-blurb{font-size:13px;line-height:1.6;color:#3a4350;margin-bottom:18px;}" +
-      ".br-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}" +
-      ".br-fact{background:#f6f7fb;border:1px solid #e5eaf2;border-radius:8px;padding:11px 13px;}" +
-      ".br-fact span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:#6b7589;font-weight:700;}" +
-      ".br-fact b{font-size:17px;color:#1a2746;}" +
-      ".br-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#6b7589;margin-bottom:9px;}" +
-      ".br-table{width:100%;border-collapse:collapse;font-size:12px;}" +
-      ".br-table th{text-align:left;background:#1a2746;color:#fff;padding:7px 9px;font-size:9.5px;text-transform:uppercase;letter-spacing:.5px;}" +
-      ".br-table td{padding:7px 9px;border-bottom:1px solid #e5eaf2;}" +
-      ".br-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;padding-top:14px;border-top:2px solid #3d5ba6;font-size:11.5px;color:#3a4350;}" +
+      ".br-photos.br-n4{grid-template-columns:1fr 1fr;}.br-n4 .br-ph{height:155px;}" +
+      ".br-ph{background-size:cover;background-position:center;border-radius:12px;background-color:#e5eaf2;border:1px solid #e5eaf2;}" +
+      ".br-blurb{font-size:13.5px;line-height:1.6;color:#3a4350;margin-bottom:20px;border-left:4px solid #FDC503;padding-left:14px;}" +
+      ".br-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:22px;}" +
+      ".br-fact{background:#eef4fc;border:1px solid #d7e6f7;border-radius:12px;padding:12px 14px;}" +
+      ".br-fact span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.7px;color:#3D5BA6;font-weight:800;}" +
+      ".br-fact b{font-size:18px;color:#1b2a4a;font-weight:800;}" +
+      ".br-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#3D5BA6;font-weight:800;margin-bottom:10px;}" +
+      ".br-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;border-radius:12px;overflow:hidden;border:1px solid #d7e6f7;}" +
+      ".br-table th{text-align:left;background:#3D5BA6;color:#fff;padding:9px 11px;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:800;}" +
+      ".br-table td{padding:9px 11px;border-bottom:1px solid #eef1f7;}" +
+      ".br-table tr:last-child td{border-bottom:0;}" +
+      ".br-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px;padding-top:15px;border-top:3px solid #FDC503;font-size:11.5px;color:#3a4350;}" +
+      ".br-foot b{text-transform:uppercase;letter-spacing:.5px;color:#3D5BA6;}" +
       ".br-foot-r{text-align:right;color:#6b7589;}" +
       "@media print{.br-page{box-shadow:none;margin:0;}@page{size:A4;margin:0;}}";
   }

@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-[#F1F4F9] text-ink;
+  font-family: theme("fontFamily.sans");
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Titles are uppercase bold, per the brand guidelines. */
+.h-title {
+  @apply font-bold uppercase tracking-tight text-quay-blue;
+}
+
+.pill {
+  @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide;
+}
+.pill-available { @apply bg-quay-blue text-white; }
+.pill-let { @apply bg-quay-red text-white; }
+.pill-for_sale { @apply bg-quay-yellow text-quay-navy; }
+.pill-owner_occupied { @apply bg-quay-light-blue text-quay-navy; }
+
+.card {
+  @apply rounded-xl2 border border-line bg-surface shadow-sm;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition;
+}
+.btn-primary { @apply border-quay-blue bg-quay-blue text-white hover:bg-quay-blue-dark; }
+.btn-ghost { @apply border-quay-blue bg-transparent text-quay-blue hover:bg-quay-light-blue/20; }
+.btn-yellow { @apply border-quay-yellow bg-quay-yellow text-quay-navy hover:brightness-105; }

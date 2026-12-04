@@ -16,3 +16,4 @@ next-env.d.ts
 _ref.html
 _seed.html
 _redesign/
+lib/data/seed.snapshot.json

@@ -6,20 +6,18 @@
  * DATA_MODE=live reads from Supabase. The live path is scaffolded but intentionally
  * not wired to a project here: Pagan applies the migrations and sets the env.
  */
-import { FLAGS, IS_FICTIONAL } from "@/config/flags";
+import { IS_FICTIONAL } from "@/config/flags";
 import type { Dataset } from "@/lib/types";
 import { fictionalData } from "@/lib/data/seed.fictional";
 
 export async function getDataset(): Promise<Dataset> {
   if (IS_FICTIONAL) return fictionalData;
 
-  // DATA_MODE=live. Wired by Pagan once the Supabase project exists and the
-  // migrations in supabase/migrations are applied. Until then, fail loud
-  // rather than silently serving an empty screen.
-  throw new Error(
-    `DATA_MODE=${FLAGS.DATA_MODE} but the Supabase data provider is not wired yet. ` +
-      `Set DATA_MODE=fictional for local work, or complete lib/data/supabase-provider.ts.`,
-  );
+  // DATA_MODE=live: read from Supabase. The project, schema and env are set up
+  // by Pagan (see README and .env.example). Imported lazily so the fictional
+  // path never loads the Supabase client.
+  const { getSupabaseDataset } = await import("@/lib/data/supabase-provider");
+  return getSupabaseDataset();
 }
 
 // convenience lookups used across screens

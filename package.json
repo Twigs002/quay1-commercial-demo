@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "check:dashes": "node scripts/check-dashes.mjs"
+    "check:dashes": "node scripts/check-dashes.mjs",
+    "snapshot": "node --experimental-strip-types scripts/snapshot-seed.ts",
+    "seed:supabase": "npm run snapshot && node scripts/seed-supabase.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

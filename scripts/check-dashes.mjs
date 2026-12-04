@@ -6,6 +6,10 @@ import { readFileSync } from "node:fs";
 
 const EM = String.fromCharCode(8212); // em dash, built from code so this file does not flag itself
 const EN = String.fromCharCode(8211); // en dash
+// HTML entities that render as em or en dashes, so they do not slip past the literal
+// check. Built from fragments so this file does not flag itself.
+const amp = "&";
+const ENTITIES = ["mdash;", "ndash;", "#8212;", "#8211;", "#x2014;", "#x2013;"].map((s) => amp + s);
 
 const files = execSync("git ls-files", { encoding: "utf8" })
   .split("\n")
@@ -19,7 +23,8 @@ for (const f of files) {
   try { text = readFileSync(f, "utf8"); } catch { continue; }
   const lines = text.split("\n");
   lines.forEach((line, i) => {
-    if (line.includes(EM) || line.includes(EN)) {
+    const hasEntity = ENTITIES.some((e) => line.includes(e));
+    if (line.includes(EM) || line.includes(EN) || hasEntity) {
       console.log(`${f}:${i + 1}  ${line.trim().slice(0, 100)}`);
       bad++;
     }

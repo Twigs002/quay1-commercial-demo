@@ -6,6 +6,13 @@ import { useStore, fieldVisibilityFor, type BrochureFieldKey } from "@/component
 import { StreetView } from "@/components/map/StreetView";
 import { AddPhotos } from "@/components/brochure/AddPhotos";
 import { Brochure } from "@/components/brochure/Brochure";
+import {
+  planUpload,
+  DOCUMENT_TYPES,
+  DRIVE_SETUP_STEPS,
+  type DrivePlan,
+} from "@/lib/drive";
+import { OfferToLease } from "@/components/offer/OfferToLease";
 import type {
   Building,
   BuildingStatus,
@@ -199,6 +206,7 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
   const [showStreet, setShowStreet] = useState(false);
   const [showAddPhotos, setShowAddPhotos] = useState(false);
   const [showBrochure, setShowBrochure] = useState(false);
+  const [showOffer, setShowOffer] = useState(false);
 
   const [editB, setEditB] = useState(false);
   const [bDraft, setBDraft] = useState<BuildingDraft>(() => buildingToDraft(b));
@@ -210,6 +218,16 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
   const [newUnit, setNewUnit] = useState<NewUnitDraft>(EMPTY_NEW_UNIT);
 
   const [noteText, setNoteText] = useState("");
+
+  /* ---- Documents panel (Drive planner, inert while DRIVE_WRITE_ENABLED=0) ---- */
+  const [docType, setDocType] = useState<string>(DOCUMENT_TYPES[0]);
+  const [docPlan, setDocPlan] = useState<DrivePlan | null>(null);
+  const [showDriveSetup, setShowDriveSetup] = useState(false);
+
+  function addDocuments() {
+    // Nothing uploads while Drive is off: this returns the DRY RUN plan only.
+    setDocPlan(planUpload(b, "example-document.pdf", docType));
+  }
 
   function startEditBuilding() {
     setBDraft(buildingToDraft(b));
@@ -284,6 +302,7 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
         <AddPhotos buildingId={b.id} onClose={() => setShowAddPhotos(false)} />
       )}
       {showBrochure && <Brochure building={b} onClose={() => setShowBrochure(false)} />}
+      {showOffer && <OfferToLease building={b} onClose={() => setShowOffer(false)} />}
 
       {/* Header */}
       <div className="bg-gradient-to-br from-quay-blue to-quay-navy px-5 py-5 text-white">
@@ -318,6 +337,12 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
             className="btn !border-white/40 !bg-white/10 !px-3 !py-1.5 !text-xs !text-white hover:!bg-white/20"
           >
             Brochure
+          </button>
+          <button
+            onClick={() => setShowOffer(true)}
+            className="btn !border-white/40 !bg-white/10 !px-3 !py-1.5 !text-xs !text-white hover:!bg-white/20"
+          >
+            Offer to lease
           </button>
           {!editB ? (
             <button
@@ -842,6 +867,57 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* Documents (Drive planner, inert while DRIVE_WRITE_ENABLED=0) */}
+        <section>
+          <h3 className="h-title mb-2 text-sm">Documents</h3>
+          <div className="card space-y-3 p-4">
+            <div className="flex flex-wrap items-end gap-3">
+              <Field label="Document type">
+                <select
+                  className={inputCls}
+                  value={docType}
+                  onChange={(e) => setDocType(e.target.value)}
+                >
+                  {DOCUMENT_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <button onClick={addDocuments} className="btn btn-primary !py-1.5 !text-xs">
+                Add documents
+              </button>
+            </div>
+
+            <p className="text-[11px] text-muted">
+              Nothing is uploaded while Drive is off. This shows what would be created.
+            </p>
+
+            {docPlan && (
+              <div className="rounded-lg border border-line bg-surface-2 p-3 text-sm text-ink">
+                {docPlan.action}
+              </div>
+            )}
+
+            <div>
+              <button
+                onClick={() => setShowDriveSetup((v) => !v)}
+                className="text-xs font-semibold text-quay-blue hover:underline"
+              >
+                {showDriveSetup ? "Hide Drive setup" : "Drive setup"}
+              </button>
+              {showDriveSetup && (
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-muted">
+                  {DRIVE_SETUP_STEPS.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              )}
+            </div>
           </div>
         </section>
       </div>

@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useData } from "@/components/providers";
+import { useStore } from "@/components/store";
 import { PropertyDetail } from "@/components/map/PropertyDetail";
-import type { Building, BuildingStatus, Unit, UnitType } from "@/lib/types";
+import type { Building, BuildingStatus, Owner, Unit, UnitType } from "@/lib/types";
 
 // Leaflet touches `window`, so the map is client-only (no SSR).
 const LeafletMap = dynamic(() => import("@/components/map/LeafletMap"), {
@@ -61,13 +62,21 @@ const numOrNull = (s: string): number | null => {
   return s.trim() === "" || Number.isNaN(n) ? null : n;
 };
 
+/** Case-insensitive match against a building's street and street address. */
+function matchesStreet(b: Building, q: string): boolean {
+  return b.street.toLowerCase().includes(q) || b.address.toLowerCase().includes(q);
+}
+
 export function MapStock() {
   const data = useData();
+  // Buildings come from the store so in-session edits are reflected here.
+  const { buildings } = useStore();
 
   const [activeTab, setActiveTab] = useState<Tab>("brief");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [satellite, setSatellite] = useState(false);
+  // Satellite on by default: the building view opens in satellite (item 13).
+  const [satellite, setSatellite] = useState(true);
   const [activeStatuses, setActiveStatuses] = useState<Set<BuildingStatus>>(
     () => new Set(STATUS_ORDER),
   );
@@ -76,72 +85,132 @@ export function MapStock() {
   const [minSqm, setMinSqm] = useState("");
   const [maxSqm, setMaxSqm] = useState("");
   const [minAmps, setMinAmps] = useState("");
+  const [minYard, setMinYard] = useState("");
   const [type, setType] = useState<"Any" | UnitType>("Any");
   const [suburb, setSuburb] = useState("Any");
+  // Brief lease-expiry window (item 11)
+  const [expiryFrom, setExpiryFrom] = useState("");
+  const [expiryTo, setExpiryTo] = useState("");
 
-  // Owners
+  // Owners (search now covers owner company name OR street, item 10)
   const [ownerSearch, setOwnerSearch] = useState("");
   const [selectedOwnerId, setSelectedOwnerId] = useState<string | null>(null);
 
+  // Stock street search (item 10)
+  const [stockSearch, setStockSearch] = useState("");
+
   const suburbs = useMemo(
-    () => Array.from(new Set(data.buildings.map((b) => b.suburb))).sort(),
-    [data.buildings],
+    () => Array.from(new Set(buildings.map((b) => b.suburb))).sort(),
+    [buildings],
   );
 
   const statusCounts = useMemo(() => {
     const c: Record<BuildingStatus, number> = { available: 0, let: 0, for_sale: 0 };
-    for (const b of data.buildings) c[b.status]++;
+    for (const b of buildings) c[b.status]++;
     return c;
-  }, [data.buildings]);
+  }, [buildings]);
 
   // Pins: buildings passing the status chips and (if set) the owner filter.
   const pinBuildings = useMemo(() => {
-    return data.buildings.filter((b) => {
+    return buildings.filter((b) => {
       if (!activeStatuses.has(b.status)) return false;
       if (selectedOwnerId && !b.ownerIds.includes(selectedOwnerId)) return false;
       return true;
     });
-  }, [data.buildings, activeStatuses, selectedOwnerId]);
+  }, [buildings, activeStatuses, selectedOwnerId]);
 
   // Brief: every matching unit across buildings, ranked by fit.
   const briefMatches = useMemo(() => {
     const lo = numOrNull(minSqm);
     const hi = numOrNull(maxSqm);
     const amps = numOrNull(minAmps);
+    const yard = numOrNull(minYard);
     const rows: { building: Building; unit: Unit; fit: number }[] = [];
-    for (const b of data.buildings) {
+    for (const b of buildings) {
       if (suburb !== "Any" && b.suburb !== suburb) continue;
       for (const u of b.units) {
         if (type !== "Any" && u.unitType !== type) continue;
         if (lo != null && u.sizeSqm < lo) continue;
         if (hi != null && u.sizeSqm > hi) continue;
         if (amps != null && (u.amps ?? 0) < amps) continue;
+        // Min yard: a unit matches only if it has a yard and it is big enough.
+        if (yard != null && (u.yardSqm == null || u.yardSqm < yard)) continue;
         rows.push({ building: b, unit: u, fit: fitScore(u, lo, hi, amps) });
       }
     }
     rows.sort((a, b) => b.fit - a.fit);
     return rows;
-  }, [data.buildings, minSqm, maxSqm, minAmps, type, suburb]);
+  }, [buildings, minSqm, maxSqm, minAmps, minYard, type, suburb]);
+
+  // Let units whose lease expiry falls inside the window, oldest first.
+  const expiryMatches = useMemo(() => {
+    const from = expiryFrom.trim();
+    const to = expiryTo.trim();
+    if (!from && !to) return [];
+    const rows: { building: Building; unit: Unit; tenantName: string; expiry: string }[] = [];
+    for (const b of buildings) {
+      for (const u of b.units) {
+        const exp = u.lease?.expiry;
+        if (!exp) continue;
+        // ISO yyyy-mm-dd compares chronologically as a string; bounds inclusive.
+        if (from && exp < from) continue;
+        if (to && exp > to) continue;
+        const tenantId = u.lease?.tenantId ?? u.tenantId ?? null;
+        const tenant = tenantId ? data.tenants.find((t) => t.id === tenantId) : null;
+        rows.push({ building: b, unit: u, tenantName: tenant?.name ?? "Unknown tenant", expiry: exp });
+      }
+    }
+    rows.sort((a, b) => a.expiry.localeCompare(b.expiry));
+    return rows;
+  }, [buildings, data.tenants, expiryFrom, expiryTo]);
 
   const owners = useMemo(() => {
     const q = ownerSearch.trim().toLowerCase();
     return data.owners
-      .map((o) => ({
-        owner: o,
-        count: data.buildings.filter((b) => b.ownerIds.includes(o.id)).length,
-      }))
+      .map((o) => {
+        const owned = buildings.filter((b) => b.ownerIds.includes(o.id));
+        return { owner: o, count: owned.length, owned };
+      })
       .filter((x) => x.count > 0)
-      .filter((x) => (q ? x.owner.companyName.toLowerCase().includes(q) : true))
+      // Owners tab search matches company name OR a street the owner holds.
+      .filter((x) =>
+        q
+          ? x.owner.companyName.toLowerCase().includes(q) ||
+            x.owned.some((b) => matchesStreet(b, q))
+          : true,
+      )
       .sort((a, b) => a.owner.companyName.localeCompare(b.owner.companyName));
-  }, [data.owners, data.buildings, ownerSearch]);
+  }, [data.owners, buildings, ownerSearch]);
+
+  // Street search results for the Owners tab: matching buildings with their
+  // landlords (ownerIds resolved) and units listed underneath.
+  const streetBuildings = useMemo(() => {
+    const q = ownerSearch.trim().toLowerCase();
+    if (!q) return [];
+    return buildings
+      .filter((b) => matchesStreet(b, q))
+      .map((b) => ({
+        building: b,
+        landlords: b.ownerIds
+          .map((id) => data.owners.find((o) => o.id === id))
+          .filter((o): o is Owner => Boolean(o)),
+      }));
+  }, [buildings, data.owners, ownerSearch]);
 
   const allUnits = useMemo(() => {
     const rows: { building: Building; unit: Unit }[] = [];
-    for (const b of data.buildings) for (const u of b.units) rows.push({ building: b, unit: u });
+    for (const b of buildings) for (const u of b.units) rows.push({ building: b, unit: u });
     return rows;
-  }, [data.buildings]);
+  }, [buildings]);
 
-  const selectedBuilding = selectedId ? data.buildings.find((b) => b.id === selectedId) ?? null : null;
+  // Stock tab: filter units to those whose building street/address matches.
+  const stockUnits = useMemo(() => {
+    const q = stockSearch.trim().toLowerCase();
+    if (!q) return allUnits;
+    return allUnits.filter(({ building }) => matchesStreet(building, q));
+  }, [allUnits, stockSearch]);
+
+  const selectedBuilding = selectedId ? buildings.find((b) => b.id === selectedId) ?? null : null;
 
   function select(id: string) {
     setSelectedId(id);
@@ -159,7 +228,7 @@ export function MapStock() {
 
   function selectOwner(ownerId: string) {
     setSelectedOwnerId(ownerId);
-    const first = data.buildings.find((b) => b.ownerIds.includes(ownerId));
+    const first = buildings.find((b) => b.ownerIds.includes(ownerId));
     if (first) select(first.id);
   }
 
@@ -192,15 +261,22 @@ export function MapStock() {
                   minSqm={minSqm}
                   maxSqm={maxSqm}
                   minAmps={minAmps}
+                  minYard={minYard}
                   type={type}
                   suburb={suburb}
                   suburbs={suburbs}
                   matches={briefMatches}
+                  expiryFrom={expiryFrom}
+                  expiryTo={expiryTo}
+                  expiryMatches={expiryMatches}
                   setMinSqm={setMinSqm}
                   setMaxSqm={setMaxSqm}
                   setMinAmps={setMinAmps}
+                  setMinYard={setMinYard}
                   setType={setType}
                   setSuburb={setSuburb}
+                  setExpiryFrom={setExpiryFrom}
+                  setExpiryTo={setExpiryTo}
                   onSelect={select}
                 />
               )}
@@ -210,7 +286,7 @@ export function MapStock() {
                   <input
                     value={ownerSearch}
                     onChange={(e) => setOwnerSearch(e.target.value)}
-                    placeholder="Search owners"
+                    placeholder="Search owners or street"
                     className="w-full rounded-full border border-line px-4 py-2 text-sm outline-none focus:border-quay-blue"
                   />
                   {selectedOwnerId && (
@@ -236,32 +312,80 @@ export function MapStock() {
                     ))}
                     {owners.length === 0 && <div className="text-sm text-muted">No owners match.</div>}
                   </div>
+
+                  {/* Street search: matching buildings, their landlords and units. */}
+                  {streetBuildings.length > 0 && (
+                    <div className="space-y-2 border-t border-line pt-3">
+                      <h3 className="h-title text-sm">Buildings on matching streets</h3>
+                      {streetBuildings.map(({ building, landlords }) => (
+                        <div key={building.id} className="rounded-lg bg-surface-2 p-2">
+                          <button
+                            onClick={() => select(building.id)}
+                            className="w-full text-left"
+                          >
+                            <div className="text-sm font-medium text-ink">{building.name}</div>
+                            <div className="text-xs text-muted">{building.street}, {building.suburb}</div>
+                          </button>
+                          <div className="mt-1 text-[11px] text-muted">
+                            {landlords.length > 0
+                              ? landlords.map((o) => o.companyName).join(", ")
+                              : "No landlord on record"}
+                          </div>
+                          <div className="mt-1 space-y-0.5">
+                            {building.units.map((unit) => (
+                              <button
+                                key={unit.id}
+                                onClick={() => select(building.id)}
+                                className="flex w-full items-center justify-between gap-2 rounded px-2 py-1 text-left hover:bg-surface"
+                              >
+                                <span className="truncate text-xs text-ink">
+                                  Unit {unit.unitNo}, {zar.format(unit.sizeSqm)} m2
+                                </span>
+                                <span className={`pill pill-${unit.status} !px-2 !py-0.5 !text-[10px]`}>
+                                  {UNIT_STATUS_LABEL[unit.status]}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
               {activeTab === "stock" && (
-                <div className="space-y-1">
-                  {allUnits.map(({ building, unit }) => (
-                    <button
-                      key={unit.id}
-                      onClick={() => select(building.id)}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-surface-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-medium text-ink">{building.name}</div>
-                        <div className="truncate text-xs text-muted">
-                          {building.suburb}, Unit {unit.unitNo}, {zar.format(unit.sizeSqm)} m2
-                          {unit.amps ? `, ${unit.amps}A` : ""}
+                <div className="space-y-3">
+                  <input
+                    value={stockSearch}
+                    onChange={(e) => setStockSearch(e.target.value)}
+                    placeholder="Search by street"
+                    className="w-full rounded-full border border-line px-4 py-2 text-sm outline-none focus:border-quay-blue"
+                  />
+                  <div className="space-y-1">
+                    {stockUnits.map(({ building, unit }) => (
+                      <button
+                        key={unit.id}
+                        onClick={() => select(building.id)}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left hover:bg-surface-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-medium text-ink">{building.name}</div>
+                          <div className="truncate text-xs text-muted">
+                            {building.suburb}, Unit {unit.unitNo}, {zar.format(unit.sizeSqm)} m2
+                            {unit.amps ? `, ${unit.amps}A` : ""}
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1">
-                        <span className={`pill pill-${unit.status} !px-2 !py-0.5 !text-[10px]`}>
-                          {UNIT_STATUS_LABEL[unit.status]}
-                        </span>
-                        <span className="whitespace-nowrap text-xs text-muted">{rateOrPrice(unit)}</span>
-                      </div>
-                    </button>
-                  ))}
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          <span className={`pill pill-${unit.status} !px-2 !py-0.5 !text-[10px]`}>
+                            {UNIT_STATUS_LABEL[unit.status]}
+                          </span>
+                          <span className="whitespace-nowrap text-xs text-muted">{rateOrPrice(unit)}</span>
+                        </div>
+                      </button>
+                    ))}
+                    {stockUnits.length === 0 && <div className="text-sm text-muted">No units match.</div>}
+                  </div>
                 </div>
               )}
             </div>
@@ -319,15 +443,22 @@ interface BriefTabProps {
   minSqm: string;
   maxSqm: string;
   minAmps: string;
+  minYard: string;
   type: "Any" | UnitType;
   suburb: string;
   suburbs: string[];
   matches: { building: Building; unit: Unit; fit: number }[];
+  expiryFrom: string;
+  expiryTo: string;
+  expiryMatches: { building: Building; unit: Unit; tenantName: string; expiry: string }[];
   setMinSqm: (v: string) => void;
   setMaxSqm: (v: string) => void;
   setMinAmps: (v: string) => void;
+  setMinYard: (v: string) => void;
   setType: (v: "Any" | UnitType) => void;
   setSuburb: (v: string) => void;
+  setExpiryFrom: (v: string) => void;
+  setExpiryTo: (v: string) => void;
   onSelect: (id: string) => void;
 }
 
@@ -349,6 +480,10 @@ function BriefTab(p: BriefTabProps) {
           <input type="number" value={p.minAmps} onChange={(e) => p.setMinAmps(e.target.value)} className={inputCls} />
         </label>
         <label className="space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Min yard m2</span>
+          <input type="number" value={p.minYard} onChange={(e) => p.setMinYard(e.target.value)} className={inputCls} />
+        </label>
+        <label className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Type</span>
           <select value={p.type} onChange={(e) => p.setType(e.target.value as "Any" | UnitType)} className={inputCls}>
             {["Any", "Industrial", "Office", "Warehouse", "Retail"].map((t) => (
@@ -356,7 +491,7 @@ function BriefTab(p: BriefTabProps) {
             ))}
           </select>
         </label>
-        <label className="col-span-2 space-y-1">
+        <label className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Suburb</span>
           <select value={p.suburb} onChange={(e) => p.setSuburb(e.target.value)} className={inputCls}>
             <option value="Any">Any</option>
@@ -394,6 +529,42 @@ function BriefTab(p: BriefTabProps) {
           ))}
           {p.matches.length === 0 && <div className="text-sm text-muted">No units match the brief.</div>}
         </div>
+      </div>
+
+      {/* Lease-expiry window: let units expiring in the chosen range to call. */}
+      <div className="space-y-2 border-t border-line pt-3">
+        <h3 className="h-title text-sm">Lease expiries in window</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Expiry from</span>
+            <input type="date" value={p.expiryFrom} onChange={(e) => p.setExpiryFrom(e.target.value)} className={inputCls} />
+          </label>
+          <label className="space-y-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Expiry to</span>
+            <input type="date" value={p.expiryTo} onChange={(e) => p.setExpiryTo(e.target.value)} className={inputCls} />
+          </label>
+        </div>
+        {(p.expiryFrom || p.expiryTo) && (
+          <div className="space-y-1">
+            {p.expiryMatches.map(({ building, unit, tenantName, expiry }) => (
+              <button
+                key={unit.id}
+                onClick={() => p.onSelect(building.id)}
+                className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-surface-2"
+              >
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-medium text-ink">{building.name}</div>
+                  <div className="truncate text-xs text-muted">{building.suburb}, Unit {unit.unitNo}</div>
+                  <div className="truncate text-xs text-muted">{tenantName}</div>
+                </div>
+                <div className="shrink-0 whitespace-nowrap text-xs font-semibold text-quay-blue">{expiry}</div>
+              </button>
+            ))}
+            {p.expiryMatches.length === 0 && (
+              <div className="text-sm text-muted">No leases expire in that window.</div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

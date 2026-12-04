@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, useCallback } from "react";
-import type { Building, Dataset, Note, Unit } from "@/lib/types";
+import type { Building, Dataset, Note, Photo, Unit } from "@/lib/types";
 
 /**
  * Client data store. Starts from the dataset the server loaded and holds
@@ -33,6 +33,9 @@ interface StoreValue {
   addUnit: (buildingId: string, unit: Omit<Unit, "id" | "buildingId">) => string;
   addNote: (buildingId: string, author: string, text: string) => void;
   setFieldVisibility: (unitId: string, field: BrochureFieldKey, show: boolean) => void;
+  // photos: brokers upload many per building or unit, then choose which show on the brochure
+  addPhotos: (buildingId: string, unitId: string | null, files: { url: string; name: string }[]) => void;
+  setPhotoOnBrochure: (buildingId: string, photoId: string, show: boolean) => void;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
@@ -100,6 +103,33 @@ export function StoreProvider({ data, children }: { data: Dataset; children: Rea
     );
   }, []);
 
+  const addPhotos = useCallback(
+    (buildingId: string, unitId: string | null, files: { url: string; name: string }[]) => {
+      const photos: Photo[] = files.map((f) => ({
+        id: nextId("ph"),
+        buildingId,
+        unitId: unitId,
+        url: f.url,
+        name: f.name,
+        showOnBrochure: false, // brokers choose which go on the brochure
+      }));
+      setBuildings((prev) =>
+        prev.map((b) => (b.id === buildingId ? { ...b, photos: [...b.photos, ...photos] } : b)),
+      );
+    },
+    [],
+  );
+
+  const setPhotoOnBrochure = useCallback((buildingId: string, photoId: string, show: boolean) => {
+    setBuildings((prev) =>
+      prev.map((b) =>
+        b.id === buildingId
+          ? { ...b, photos: b.photos.map((p) => (p.id === photoId ? { ...p, showOnBrochure: show } : p)) }
+          : b,
+      ),
+    );
+  }, []);
+
   const setFieldVisibility = useCallback((unitId: string, field: BrochureFieldKey, show: boolean) => {
     setFV((prev) => {
       const current = prev[unitId] ?? { ...DEFAULT_FIELD_VISIBILITY };
@@ -117,8 +147,10 @@ export function StoreProvider({ data, children }: { data: Dataset; children: Rea
       addUnit,
       addNote,
       setFieldVisibility,
+      addPhotos,
+      setPhotoOnBrochure,
     }),
-    [data, buildings, fieldVisibility, updateBuilding, updateUnit, addUnit, addNote, setFieldVisibility],
+    [data, buildings, fieldVisibility, updateBuilding, updateUnit, addUnit, addNote, setFieldVisibility, addPhotos, setPhotoOnBrochure],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

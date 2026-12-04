@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useData } from "@/components/providers";
 import { useStore } from "@/components/store";
 import { PropertyDetail } from "@/components/map/PropertyDetail";
+import { MultiOwnerView } from "@/components/map/MultiOwnerView";
 import type { Building, BuildingStatus, Owner, Unit, UnitType } from "@/lib/types";
 
 // Leaflet touches `window`, so the map is client-only (no SSR).
@@ -237,7 +238,13 @@ export function MapStock() {
       {/* Sidebar */}
       <aside className="flex h-[45vh] w-full flex-col border-b border-line bg-surface md:h-full md:w-[380px] md:border-b-0 md:border-r">
         {selectedBuilding ? (
-          <PropertyDetail building={selectedBuilding} onBack={() => setSelectedId(null)} />
+          // A sectional title building with more than one owner opens the
+          // full-panel multi-owner view (item 18); others use PropertyDetail.
+          selectedBuilding.ownerIds.length > 1 ? (
+            <MultiOwnerView building={selectedBuilding} onBack={() => setSelectedId(null)} />
+          ) : (
+            <PropertyDetail building={selectedBuilding} onBack={() => setSelectedId(null)} />
+          )
         ) : (
           <>
             {/* Tabs */}

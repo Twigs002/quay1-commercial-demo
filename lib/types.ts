@@ -82,6 +82,7 @@ export interface Unit {
   listingBrokerId?: string | null; // other brokers ask this broker, not the landlord
   tenantId?: string | null;
   lease?: Lease | null;
+  description?: string | null; // per-unit brochure Description (item 8)
   // internal-only fields: not shown on the brochure by default
   amps?: number | null;
   yardSqm?: number | null;
@@ -112,6 +113,9 @@ export interface Building {
   erfSize?: number | null; // land size, m2
   gla?: number | null; // gross lettable area, m2
   zoning?: string | null;
+  parking?: string | null; // e.g. "20 bays, basement" (brochure key fact)
+  security?: string | null; // building-level security (brochure key fact)
+  description?: string | null; // the brochure Description (was "Headline note"), item 8
   propertyType: PropertyType;
   status: BuildingStatus;
   ownerIds: string[]; // many for sectional title

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useData, useAuth } from "@/components/providers";
 import { useStore, fieldVisibilityFor, type BrochureFieldKey } from "@/components/store";
 import { StreetView } from "@/components/map/StreetView";
+import { AddPhotos } from "@/components/brochure/AddPhotos";
+import { Brochure } from "@/components/brochure/Brochure";
 import type {
   Building,
   BuildingStatus,
@@ -195,6 +197,8 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
 
   /* ---- local UI state ---- */
   const [showStreet, setShowStreet] = useState(false);
+  const [showAddPhotos, setShowAddPhotos] = useState(false);
+  const [showBrochure, setShowBrochure] = useState(false);
 
   const [editB, setEditB] = useState(false);
   const [bDraft, setBDraft] = useState<BuildingDraft>(() => buildingToDraft(b));
@@ -276,6 +280,10 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       {showStreet && <StreetView building={b} onClose={() => setShowStreet(false)} />}
+      {showAddPhotos && (
+        <AddPhotos buildingId={b.id} onClose={() => setShowAddPhotos(false)} />
+      )}
+      {showBrochure && <Brochure building={b} onClose={() => setShowBrochure(false)} />}
 
       {/* Header */}
       <div className="bg-gradient-to-br from-quay-blue to-quay-navy px-5 py-5 text-white">
@@ -298,6 +306,18 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
             className="btn btn-yellow !px-3 !py-1.5 !text-xs"
           >
             Street View
+          </button>
+          <button
+            onClick={() => setShowAddPhotos(true)}
+            className="btn !border-white/40 !bg-white/10 !px-3 !py-1.5 !text-xs !text-white hover:!bg-white/20"
+          >
+            Add photos
+          </button>
+          <button
+            onClick={() => setShowBrochure(true)}
+            className="btn !border-white/40 !bg-white/10 !px-3 !py-1.5 !text-xs !text-white hover:!bg-white/20"
+          >
+            Brochure
           </button>
           {!editB ? (
             <button

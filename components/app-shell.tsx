@@ -29,6 +29,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="h-6 w-px bg-white/30" />
           <Image src="/quay1-logo.png" alt="Quay 1" width={120} height={34} className="h-8 w-auto" />
         </div>
+        {/* Quick add: one tap away for brokers cold-walking a street. Always visible, including on mobile. */}
+        <Link
+          href="/quick-add"
+          className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold shadow-sm transition ${
+            pathname.startsWith("/quick-add")
+              ? "border-quay-yellow bg-quay-yellow text-quay-navy"
+              : "border-quay-yellow bg-quay-yellow text-quay-navy hover:brightness-105"
+          }`}
+        >
+          + Quick add
+        </Link>
         <nav className="order-5 flex w-full gap-1 overflow-x-auto md:order-none md:w-auto">
           {NAV.map((n) => {
             const active = pathname.startsWith(n.href);

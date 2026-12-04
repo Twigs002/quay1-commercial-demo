@@ -26,6 +26,8 @@ const DEFAULT_FIELD_VISIBILITY: Record<BrochureFieldKey, boolean> = {
 interface StoreValue {
   data: Dataset;
   buildings: Building[];
+  // quick-add on the road: a building captured at the broker's GPS position
+  addBuilding: (b: Omit<Building, "id" | "photos" | "notes" | "units"> & Partial<Pick<Building, "units" | "notes" | "photos">>) => string;
   // per unit, which internal fields show on the brochure
   fieldVisibility: Record<string, Record<BrochureFieldKey, boolean>>;
   updateBuilding: (id: string, patch: Partial<Building>) => void;
@@ -89,6 +91,22 @@ export function StoreProvider({ data, children }: { data: Dataset; children: Rea
     return id;
   }, []);
 
+  const addBuilding = useCallback(
+    (b: Omit<Building, "id" | "photos" | "notes" | "units"> & Partial<Pick<Building, "units" | "notes" | "photos">>) => {
+      const id = nextId("b");
+      const building: Building = {
+        ...b,
+        id,
+        photos: b.photos ?? [],
+        notes: b.notes ?? [],
+        units: b.units ?? [],
+      };
+      setBuildings((prev) => [...prev, building]);
+      return id;
+    },
+    [],
+  );
+
   // append only: author and timestamp set here, never edited afterwards
   const addNote = useCallback((buildingId: string, author: string, text: string) => {
     const note: Note = {
@@ -145,12 +163,13 @@ export function StoreProvider({ data, children }: { data: Dataset; children: Rea
       updateBuilding,
       updateUnit,
       addUnit,
+      addBuilding,
       addNote,
       setFieldVisibility,
       addPhotos,
       setPhotoOnBrochure,
     }),
-    [data, buildings, fieldVisibility, updateBuilding, updateUnit, addUnit, addNote, setFieldVisibility, addPhotos, setPhotoOnBrochure],
+    [data, buildings, fieldVisibility, updateBuilding, updateUnit, addUnit, addBuilding, addNote, setFieldVisibility, addPhotos, setPhotoOnBrochure],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

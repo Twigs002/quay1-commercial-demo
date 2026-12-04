@@ -234,9 +234,9 @@ export function MapStock() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-56px)] flex-col overflow-hidden md:flex-row">
-      {/* Sidebar */}
-      <aside className="flex h-[45vh] w-full flex-col border-b border-line bg-surface md:h-full md:w-[380px] md:border-b-0 md:border-r">
+    <div className="flex h-[calc(100dvh-56px)] flex-col overflow-hidden md:h-[calc(100vh-56px)] md:flex-row">
+      {/* Sidebar: stacks above the map on phones, fixed column from md up. */}
+      <aside className="flex h-[42vh] w-full flex-col border-b border-line bg-surface md:h-full md:w-[380px] md:border-b-0 md:border-r">
         {selectedBuilding ? (
           // A sectional title building with more than one owner opens the
           // full-panel multi-owner view (item 18); others use PropertyDetail.

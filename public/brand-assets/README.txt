@@ -1,45 +1,28 @@
-QUAY 1 COMMERCIAL - BRAND VIDEO ASSETS
-======================================
+Quay 1 Commercial video brander, brand assets
+=============================================
 
-This folder holds three assets the in-browser video brander overlays onto a
-broker's clip:
+These are the REAL brand assets, from the "Flow - Listing Video" email thread
+(Siya, marketing), not placeholders. The tool overlays and bookends a broker's
+clip with them. Any file that is missing is simply skipped.
 
-  intro.mp4      a short opener played before the footage
-  outro.mp4      a short closer played after the footage
-  watermark.png  a corner tag kept on screen through the clip
+  watermark.png   The Quay 1 tag, placed bottom right over the whole clip.
+                  This is "quay 1 tag.png" from the email (417 x 237, transparent).
+  outro.mp4       The Quay 1 "blue end screen" played after the clip, as a 3
+                  second 1920 x 1080 card. Built from "blue end screen.png".
+  intro.mp4       Currently the SAME blue end screen, reused as the opening
+                  bookend, because the email only supplied an end screen. If
+                  marketing makes a dedicated intro card, drop it in here as
+                  intro.mp4 (1920 x 1080, 30 fps, 2 to 4 seconds, with a silent
+                  stereo audio track so the joins stay clean).
 
-WHAT IS HERE NOW
-----------------
-The files currently shipped are PALETTE PLACEHOLDERS. They use the Quay 1
-Commercial colours and carry TEXT only. They contain no Quay 1 logo artwork.
-They exist so the tool can be tested end to end before the real brand assets
-land. The tool skips any of these files that are missing, so you can remove one
-and the brander simply leaves it out.
+The watermark size is set a bit smaller per Marthinus (config/video.ts,
+VIDEO.WATERMARK_WIDTH_PCT = 0.14). Change that value to resize it.
 
-HOW TO USE THE REAL BRAND
--------------------------
-Two options.
+To rebuild the intro and outro from a logo or card PNG at any time:
+  npm run make:video-assets -- --logo <path-to-card.png>
 
-1. Drop in your own files. Replace these by hand:
-     - put the real Quay 1 tag in watermark.png
-     - put the blue end screen in outro.mp4 (and an opener in intro.mp4)
-   Keep the same file names.
-
-2. Or generate intro and outro from a single logo PNG:
-     npm run make:video-assets -- --logo /path/to/quay1-logo.png
-   That builds intro.mp4 and outro.mp4 as the logo centred on the brand Navy
-   background, and copies the logo into watermark.png.
-
-RECOMMENDED SPECS
------------------
-  intro.mp4 / outro.mp4
-     1920x1080, 30fps, 2 to 4 seconds
-     include a silent audio track so the brander can join audio cleanly
-     H.264 video (yuv420p), AAC audio, faststart
-
-  watermark.png
-     transparent PNG, about 300px wide
-     no built in margin (the tool positions it)
-
-Brand colours: Blue #3D5BA6, Yellow #FDC503, Navy #1B2A4A, Light Blue #98C5ED,
-Red #D20A03.
+Recommended specs if you replace these by hand:
+  intro.mp4 / outro.mp4 : 1920 x 1080, 30 fps, 2 to 4 seconds, include a silent
+                          stereo audio track so segments concatenate cleanly.
+  watermark.png         : transparent PNG, about 300 to 420 px wide, no built in
+                          margin (the tool positions it with its own padding).

@@ -9,11 +9,13 @@ clip with them. Any file that is missing is simply skipped.
                   This is "quay 1 tag.png" from the email (417 x 237, transparent).
   outro.mp4       The Quay 1 "blue end screen" played after the clip, as a 3
                   second 1920 x 1080 card. Built from "blue end screen.png".
-  intro.mp4       Currently the SAME blue end screen, reused as the opening
-                  bookend, because the email only supplied an end screen. If
-                  marketing makes a dedicated intro card, drop it in here as
-                  intro.mp4 (1920 x 1080, 30 fps, 2 to 4 seconds, with a silent
-                  stereo audio track so the joins stay clean).
+  intro.mp4       A 3 second opening card: the Quay 1 logo and signal flags on
+                  the same brand blue as the end screen, with the "Navigating
+                  Success" tagline removed so it reads as an opener and stays
+                  distinct from the outro. Built from "blue end screen.png". If
+                  marketing makes a purpose designed intro card, drop it in here
+                  as intro.mp4 (1920 x 1080, 30 fps, 2 to 4 seconds, with a
+                  silent stereo audio track so the joins stay clean).
 
 The watermark size is set a bit smaller per Marthinus (config/video.ts,
 VIDEO.WATERMARK_WIDTH_PCT = 0.14). Change that value to resize it.

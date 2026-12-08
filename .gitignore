@@ -17,3 +17,9 @@ _ref.html
 _seed.html
 _redesign/
 lib/data/seed.snapshot.json
+# self hosted ffmpeg.wasm core, restored by postinstall
+/public/ffmpeg/
+# sample clip over 80 MB (testsrc2 compresses poorly); regenerate with npm run make:samples
+/samples/landscape-sample.mp4
+/samples/portrait-sample.mp4
+/samples/landscape-sample-30s.mp4

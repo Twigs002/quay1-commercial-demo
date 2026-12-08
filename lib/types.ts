@@ -83,6 +83,7 @@ export interface Unit {
   tenantId?: string | null;
   lease?: Lease | null;
   description?: string | null; // per-unit brochure Description (item 8)
+  youtubeVideoId?: string | null; // 11 char YouTube ID for the branded walkthrough video
   // internal-only fields: not shown on the brochure by default
   amps?: number | null;
   yardSqm?: number | null;
@@ -116,6 +117,7 @@ export interface Building {
   parking?: string | null; // e.g. "20 bays, basement" (brochure key fact)
   security?: string | null; // building-level security (brochure key fact)
   description?: string | null; // the brochure Description (was "Headline note"), item 8
+  youtubeVideoId?: string | null; // 11 char YouTube ID for the branded walkthrough video
   propertyType: PropertyType;
   status: BuildingStatus;
   ownerIds: string[]; // many for sectional title

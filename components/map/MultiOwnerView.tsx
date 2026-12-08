@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useData } from "@/components/providers";
+import { useStore } from "@/components/store";
+import { parseYouTubeId, isValidYouTubeId, youTubeWatchUrl } from "@/lib/video/youtube";
 import type { Building, Owner, Unit, UnitStatus } from "@/lib/types";
 
 /**
@@ -46,6 +49,17 @@ export function MultiOwnerView({
   onBack: () => void;
 }) {
   const data = useData();
+  const { updateBuilding } = useStore();
+
+  // Branded walkthrough video ID, editable here too (this is the only view a
+  // sectional title building ever opens in, so it must carry the field).
+  const [editVid, setEditVid] = useState(false);
+  const [vidDraft, setVidDraft] = useState(building.youtubeVideoId ?? "");
+
+  function saveVid() {
+    updateBuilding(building.id, { youtubeVideoId: parseYouTubeId(vidDraft) });
+    setEditVid(false);
+  }
 
   const owners = useMemo(
     () =>
@@ -107,6 +121,66 @@ export function MultiOwnerView({
             {managers.length} property manager{managers.length === 1 ? "" : "s"}
           </span>
         </div>
+
+        {/* Brand a walkthrough video, and the branded video ID for this building */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Link
+            href={`/brand-video?name=${encodeURIComponent(building.name)}`}
+            className="rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+          >
+            Brand a walkthrough video
+          </Link>
+          {!editVid && (
+            <button
+              onClick={() => {
+                setVidDraft(building.youtubeVideoId ?? "");
+                setEditVid(true);
+              }}
+              className="rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+            >
+              {building.youtubeVideoId ? "Edit video ID" : "Add video ID"}
+            </button>
+          )}
+          {building.youtubeVideoId && !editVid && (
+            <a
+              href={youTubeWatchUrl(building.youtubeVideoId)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-semibold text-quay-yellow underline"
+            >
+              Video: {building.youtubeVideoId}
+            </a>
+          )}
+        </div>
+        {editVid && (
+          <div className="mt-2 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                value={vidDraft}
+                onChange={(e) => setVidDraft(e.target.value)}
+                placeholder="Paste the 11 character ID or the full YouTube link"
+                className="w-full max-w-sm rounded-lg border border-white/30 bg-white px-3 py-1.5 text-sm text-ink outline-none"
+              />
+              <button
+                onClick={saveVid}
+                className="rounded-full bg-quay-yellow px-3 py-1.5 text-xs font-bold text-quay-navy"
+              >
+                Save
+              </button>
+              <button
+                onClick={() => setEditVid(false)}
+                className="rounded-full border border-white/40 px-3 py-1.5 text-xs font-semibold text-white"
+              >
+                Cancel
+              </button>
+            </div>
+            {vidDraft.trim() !== "" && !isValidYouTubeId(vidDraft) && (
+              <p className="text-[11px] text-quay-yellow">
+                That does not look like a YouTube ID or link.
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="space-y-6 p-5">
@@ -133,12 +207,13 @@ export function MultiOwnerView({
                     <th className="px-3 py-2 font-bold">Owner</th>
                     <th className="px-3 py-2 font-bold">Tenant</th>
                     <th className="px-3 py-2 font-bold">Lease expiry</th>
+                    <th className="px-3 py-2 font-bold">Video</th>
                   </tr>
                 </thead>
                 <tbody>
                   {building.units.length === 0 && (
                     <tr>
-                      <td className="px-3 py-3 text-muted" colSpan={7}>
+                      <td className="px-3 py-3 text-muted" colSpan={8}>
                         No units captured.
                       </td>
                     </tr>
@@ -168,6 +243,26 @@ export function MultiOwnerView({
                         <td className="px-3 py-2 text-ink">{tenantNameFor(u)}</td>
                         <td className="px-3 py-2 text-muted">
                           {isLet ? fmtDate(u.lease?.expiry) : "-"}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-2">
+                          <Link
+                            href={`/brand-video?name=${encodeURIComponent(
+                              `${building.name} Unit ${u.unitNo}`,
+                            )}`}
+                            className="text-xs font-semibold text-quay-blue hover:underline"
+                          >
+                            Brand
+                          </Link>
+                          {u.youtubeVideoId && (
+                            <a
+                              href={youTubeWatchUrl(u.youtubeVideoId)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="ml-2 text-xs text-muted underline"
+                            >
+                              {u.youtubeVideoId}
+                            </a>
+                          )}
                         </td>
                       </tr>
                     );

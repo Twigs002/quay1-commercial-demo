@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useData, useAuth } from "@/components/providers";
 import { useStore, fieldVisibilityFor, type BrochureFieldKey } from "@/components/store";
 import { StreetView } from "@/components/map/StreetView";
@@ -13,6 +14,7 @@ import {
   type DrivePlan,
 } from "@/lib/drive";
 import { OfferToLease } from "@/components/offer/OfferToLease";
+import { parseYouTubeId, isValidYouTubeId, youTubeWatchUrl } from "@/lib/video/youtube";
 import type {
   Building,
   BuildingStatus,
@@ -105,6 +107,7 @@ type BuildingDraft = {
   erfSize: string;
   gla: string;
   zoning: string;
+  youtubeVideoId: string;
   propertyType: PropertyType;
   status: BuildingStatus;
 };
@@ -122,6 +125,7 @@ type UnitDraft = {
   yardSqm: string;
   rollerShutters: string;
   security: string;
+  youtubeVideoId: string;
 };
 
 type NewUnitDraft = {
@@ -153,6 +157,7 @@ function buildingToDraft(b: Building): BuildingDraft {
     erfSize: b.erfSize != null ? String(b.erfSize) : "",
     gla: b.gla != null ? String(b.gla) : "",
     zoning: b.zoning ?? "",
+    youtubeVideoId: b.youtubeVideoId ?? "",
     propertyType: b.propertyType,
     status: b.status,
   };
@@ -172,6 +177,7 @@ function unitToDraft(u: Unit): UnitDraft {
     yardSqm: u.yardSqm != null ? String(u.yardSqm) : "",
     rollerShutters: u.rollerShutters ?? "",
     security: u.security ?? "",
+    youtubeVideoId: u.youtubeVideoId ?? "",
   };
 }
 
@@ -244,6 +250,7 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
       erfSize: num(bDraft.erfSize),
       gla: num(bDraft.gla),
       zoning: str(bDraft.zoning),
+      youtubeVideoId: parseYouTubeId(bDraft.youtubeVideoId),
       propertyType: bDraft.propertyType,
       status: bDraft.status,
     });
@@ -269,6 +276,7 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
       yardSqm: num(uDraft.yardSqm),
       rollerShutters: str(uDraft.rollerShutters),
       security: str(uDraft.security),
+      youtubeVideoId: parseYouTubeId(uDraft.youtubeVideoId),
     });
     setEditUnitId(null);
     setUDraft(null);
@@ -344,6 +352,12 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
           >
             Offer to lease
           </button>
+          <Link
+            href={`/brand-video?name=${encodeURIComponent(b.name)}`}
+            className="btn !border-white/40 !bg-white/10 !px-3 !py-1.5 !text-xs !text-white hover:!bg-white/20"
+          >
+            Brand a walkthrough video
+          </Link>
           {!editB ? (
             <button
               onClick={startEditBuilding}
@@ -543,6 +557,22 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
                   onChange={(e) => setBDraft({ ...bDraft, zoning: e.target.value })}
                 />
               </Field>
+              <Field label="YouTube video ID">
+                <input
+                  className={inputCls}
+                  value={bDraft.youtubeVideoId}
+                  onChange={(e) => setBDraft({ ...bDraft, youtubeVideoId: e.target.value })}
+                />
+                <span className="mt-1 block text-[11px] text-muted">
+                  Paste the 11 character ID or the full YouTube link.
+                </span>
+                {bDraft.youtubeVideoId.trim() !== "" &&
+                  !isValidYouTubeId(bDraft.youtubeVideoId) && (
+                    <span className="mt-1 block text-[11px] text-quay-red">
+                      That does not look like a YouTube ID or link.
+                    </span>
+                  )}
+              </Field>
               <Field label="Type">
                 <select
                   className={inputCls}
@@ -584,6 +614,23 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
               <Fact
                 label="Status"
                 value={<span className={`pill pill-${b.status}`}>{STATUS_LABEL[b.status]}</span>}
+              />
+              <Fact
+                label="Walkthrough video"
+                value={
+                  b.youtubeVideoId ? (
+                    <a
+                      href={youTubeWatchUrl(b.youtubeVideoId)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-quay-blue hover:underline"
+                    >
+                      {b.youtubeVideoId}
+                    </a>
+                  ) : (
+                    "Not set yet"
+                  )
+                }
               />
             </div>
           )}
@@ -773,6 +820,24 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
                           ))}
                         </select>
                       </Field>
+                      <Field label="YouTube video ID">
+                        <input
+                          className={inputCls}
+                          value={uDraft.youtubeVideoId}
+                          onChange={(e) =>
+                            setUDraft({ ...uDraft, youtubeVideoId: e.target.value })
+                          }
+                        />
+                        <span className="mt-1 block text-[11px] text-muted">
+                          Paste the 11 character ID or the full YouTube link.
+                        </span>
+                        {uDraft.youtubeVideoId.trim() !== "" &&
+                          !isValidYouTubeId(uDraft.youtubeVideoId) && (
+                            <span className="mt-1 block text-[11px] text-quay-red">
+                              That does not look like a YouTube ID or link.
+                            </span>
+                          )}
+                      </Field>
                     </div>
 
                     {/* Internal fields */}
@@ -851,12 +916,20 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
                         {u.unitType} &middot; {zar.format(u.sizeSqm)} m2 &middot; {unitPrice(u)}
                       </div>
                     </div>
-                    <button
-                      onClick={() => startEditUnit(u)}
-                      className="btn btn-ghost flex-none !py-1 !text-xs"
-                    >
-                      Edit
-                    </button>
+                    <div className="flex flex-none items-center gap-2">
+                      <Link
+                        href={`/brand-video?name=${encodeURIComponent(b.name + " Unit " + u.unitNo)}`}
+                        className="btn btn-ghost flex-none !py-1 !text-xs"
+                      >
+                        Brand video
+                      </Link>
+                      <button
+                        onClick={() => startEditUnit(u)}
+                        className="btn btn-ghost flex-none !py-1 !text-xs"
+                      >
+                        Edit
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
                     <Fact label="Parking" value={u.parkingBays != null ? u.parkingBays : "-"} />
@@ -864,6 +937,19 @@ export function PropertyDetail({ building, onBack }: { building: Building; onBac
                     <Fact label="Lease expiry" value={fmtDate(u.lease?.expiry)} />
                     <Fact label="Listing broker" value={brokerName(u.listingBrokerId)} />
                   </div>
+                  {u.youtubeVideoId && (
+                    <div className="mt-2 text-xs text-muted">
+                      Video:{" "}
+                      <a
+                        href={youTubeWatchUrl(u.youtubeVideoId)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-quay-blue hover:underline"
+                      >
+                        {u.youtubeVideoId}
+                      </a>
+                    </div>
+                  )}
                 </div>
               );
             })}

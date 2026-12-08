@@ -1,0 +1,9 @@
+# Files not needed by the deployed app, kept out of the Vercel upload.
+# The brander ships its real assets in public/brand-assets. The large clips in
+# samples/ are local test media only (one exceeds Vercel's 100 MB per file
+# limit), so exclude the whole folder.
+samples/
+
+# Restored during the Vercel build by the postinstall step
+# (scripts/copy-ffmpeg-core.mjs), so no need to upload the 30 MB core.
+public/ffmpeg/

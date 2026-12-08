@@ -54,6 +54,49 @@ docs/             OPEN-QUESTIONS, ROADMAP, demo script, reference screenshots
 legacy/           the previous static demo, frozen for reference
 ```
 
+## Commercial video brander
+
+An in-browser tool that adds a Quay 1 Commercial intro, an outro, and a small corner logo (watermark, bottom right) to a listing walkthrough video. Brokers reach it at `/brand-video`, from the "Brand video" nav item, or from a "Brand a walkthrough video" button on each building and unit in the Map and stock pop-out.
+
+It runs entirely client side using ffmpeg.wasm. The video never leaves the broker's browser: no upload, no sign in, no YouTube API, no server, no cost. Because it touches no live system and sends nothing, it has no guard flag. Portrait phone footage is fitted onto a 16:9 Quay 1 Navy background (never stretched), and a "Keep original audio" toggle (default on) lets brokers drop the sound when they filmed muted. Output is named `Q1-Commercial-<property or listing name>-branded.mp4`. The broker uploads it to YouTube themselves and pastes the 11 character video ID into the listing (into PropData, and into the new YouTube video ID field on the building or unit in this app).
+
+Files involved, at a high level:
+
+```
+app/(app)/brand-video    the page
+components/video          the UI
+lib/video                 the ffmpeg.wasm branding logic
+config/video.ts           VIDEO settings (dimensions, watermark size, and so on)
+public/brand-assets       intro.mp4, outro.mp4, watermark.png
+public/ffmpeg             the ffmpeg core, restored by a postinstall step
+```
+
+### Run it locally
+
+```
+npm install    # a postinstall copies the ffmpeg core into public/ffmpeg
+npm run dev
+```
+
+Then open http://localhost:3000/brand-video.
+
+### Brand assets
+
+The repo ships palette placeholders in `public/brand-assets/`: coloured cards with text, no logo. Any missing asset is simply skipped. To swap in the real approved brand:
+
+- On the Gmail thread "Flow - Listing Video" (from Siya, marketing) there are two attachments. Save "quay 1 tag.png" as `public/brand-assets/watermark.png`, and "blue end screen.png" as `public/brand-assets/outro.mp4` (it is a still, so turn it into a short clip).
+- The full Quay 1 logo files are in the shared Drive "Brand assets" folder.
+- Helper: `npm run make:video-assets -- --logo <logo.png>` rebuilds the intro and outro from a logo PNG. Running `npm run make:video-assets` with no logo regenerates the placeholders. `npm run make:samples` regenerates test clips into `samples/`.
+- Marthinus asked for the tag to be "a bit smaller", which is why the watermark width is set conservatively. Adjust it at `VIDEO.WATERMARK_WIDTH_PCT` in `config/video.ts`.
+
+### Migration
+
+A draft migration, `supabase/migrations/0002_video_youtube_id.sql`, adds a `youtube_video_id` column to buildings and units. It is authored, not applied. Pagan applies it herself.
+
+### Deploy
+
+Pagan deploys to Vercel herself. The ffmpeg core is self hosted and restored by the postinstall step at build time, so no special headers (no COOP or COEP) are needed, and the map and Street View are unaffected.
+
 ## House rules
 
 - No em dashes or en dashes anywhere. Run `npm run check:dashes` before committing.

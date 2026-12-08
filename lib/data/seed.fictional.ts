@@ -262,6 +262,7 @@ export const fictionalData: Dataset = {
       erfSize: 4200,
       gla: 2800,
       zoning: "GI1",
+      youtubeVideoId: "aB3dE5gH7jK",
       propertyType: "Freehold",
       status: "let",
       ownerIds: ["o1"],
